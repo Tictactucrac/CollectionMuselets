@@ -45,6 +45,9 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mu)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .ghead{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px;padding:8px 10px;background:var(--bg);border-left:4px solid var(--ln);border-radius:4px}
 .ghead.done{border-left-color:var(--ac)}.ghead.part{border-left-color:var(--foil)}.ghead .chip{margin-left:auto}
+.seg{display:flex;margin-bottom:10px;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:10px;border:0;background:var(--sf);font-weight:600;color:var(--mu)}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--on)}
 .gt{border:0;background:none;padding:0;font:600 17px Fraunces,Georgia,serif;text-align:left}
 .okb{font-style:normal;font-size:12px;padding:1px 8px;border-radius:9px;background:var(--ac);color:var(--on)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -81,12 +84,12 @@ pre{max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap}
 <div id="app" hidden>
  <header><div><h1>Mes muselets</h1><div class="sub" id="count">Chargement…</div></div><button class="btn" id="tools">Outils</button></header>
  <section id="v-col">
+  <div class="seg" role="group" aria-label="Affichage"><button id="v-grp" aria-pressed="true">Par famille</button><button id="v-flat" aria-pressed="false">Liste simple</button></div>
   <div class="bar">
    <input class="w" type="search" id="q" placeholder="Rechercher une famille, un n°, un texte…" aria-label="Rechercher">
    <select id="f-type" aria-label="Type"><option value="">Tous les types</option><option>Générique</option><option>Marque</option><option>Série</option></select>
    <select id="f-binder" aria-label="Classeur"></select>
    <select id="f-rang" aria-label="Rangement"><option value="">Rangées ou non</option><option value="1">Rangées</option><option value="0">Non rangées</option></select>
-   <select id="f-view" aria-label="Affichage"><option value="fam">Par famille</option><option value="plat">À plat</option></select>
    <select id="f-sort" aria-label="Tri"><option value="fam">Famille A → Z</option><option value="recent">Plus récentes</option><option value="binder">Classeur</option><option value="prix">Prix décroissant</option></select>
    <div class="w" id="chips"></div>
   </div>
@@ -217,7 +220,7 @@ const TYPES=['Générique','Marque','Série'];
 const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'}),numCmp=coll.compare;
 const euro=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 let sb,fam=[],mus=[],libres=[],famBy=new Map(),edit=null,pics={},pend={},last={},F={},P={},tt,triIdx=0,recentFams=[],binderTouched=false,ocrSug=[],ocrW=null,triBar=null,collapsed=new Set(),triTried=new Set();
-const flt={q:'',type:'',binder:'',rang:'',fam:'',sort:'fam',view:'fam'};
+const flt={q:'',type:'',binder:'',rang:'',fam:'',sort:'fam',view:store.get('view')==='plat'?'plat':'fam'};
 const recent=()=>recentFams.map(i=>famBy.get(i)).filter(Boolean);
 const mode=a=>{const c={};let b=null,n=0;for(const v of a){c[v]=(c[v]||0)+1;if(c[v]>n){n=c[v];b=v}}return b};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)};
@@ -374,6 +377,7 @@ function render(){
   $('#count').textContent=mus.length?`${mus.length} capsules · ${tot} exemplaires · ${fam.length} familles`+(l.length!==mus.length?` · ${l.length} affichées`:''):'Collection vide';
   $('#chips').replaceChildren(...(flt.fam&&famBy.get(flt.fam)?[h('button',{class:'chip',onclick:()=>{flt.fam='';render()}},'Famille : '+famBy.get(flt.fam).nom+' ✕')]:[]));
   $('#f-sort').hidden=flt.view!=='plat';
+  $('#v-grp').setAttribute('aria-pressed',flt.view!=='plat');$('#v-flat').setAttribute('aria-pressed',flt.view==='plat');
   const gr=flt.view!=='plat',G=$('#grid');
   if(!l.length)G.className='grid',G.replaceChildren(h('div',{class:'empty',style:'grid-column:1/-1'},mus.length?'Aucun résultat pour ces filtres.':'Aucune capsule pour l’instant. Utilise Outils > Importer, ou l’onglet Ajouter.'));
   else if(!gr)G.className='grid',G.replaceChildren(...l.map(m=>card(m,false)));
@@ -396,7 +400,8 @@ function render(){
   renderFam();renderTri();
 }
 $('#q').oninput=e=>{flt.q=e.target.value;render()};
-for(const[id,k]of[['#f-type','type'],['#f-binder','binder'],['#f-rang','rang'],['#f-view','view'],['#f-sort','sort']])$(id).onchange=e=>{flt[k]=e.target.value;render()};
+for(const[id,k]of[['#f-type','type'],['#f-binder','binder'],['#f-rang','rang'],['#f-sort','sort']])$(id).onchange=e=>{flt[k]=e.target.value;render()};
+for(const[id,v]of[['#v-grp','fam'],['#v-flat','plat']])$(id).onclick=()=>{flt.view=v;store.set('view',v);render()};
 function openDetail(id){
   const m=mus.find(i=>i.id===id);if(!m)return;const f=famBy.get(m.famille_id)||{};
   const im=u=>u?h('img',{src:pic(u),alt:''}):h('div',{class:'noimg'},'Pas de photo');
