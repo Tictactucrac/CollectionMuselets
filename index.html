@@ -102,7 +102,7 @@ pre{max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ===== Configuration : à renseigner avant le déploiement (sinon l'appli les demande à la connexion) ===== */
-const SUPABASE_URL='https://gysdgzztaxkyxewftspv.supabase.co';
+const SUPABASE_URL='https://gysdgzztaxkyxewftspv.supabase.co';   // ex. https://abcdefgh.supabase.co
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5c2Rnenp0YXhreXhld2Z0c3B2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzE5NzIsImV4cCI6MjExMzM0Nzk3Mn0.4YyXl2D-vEiKcgS_55BATt928RuPnkEuUdXFHPM1bj0';   // clé « anon public » (Settings > API)
 
 const $=s=>document.querySelector(s);
@@ -416,15 +416,15 @@ async function runImport(recs,hit,say){
   for(let i=0;i<rows.length;i+=200){say(`Capsules ${Math.min(i+200,rows.length)}/${rows.length}`);const{data,error}=await sb.from('muselets').insert(rows.slice(i,i+200)).select();if(error)throw error;mus.push(...data)}
   const by=new Map(mus.filter(m=>m.source_ref).map(m=>[m.source_ref,m]));
   const jobs=hit.filter(x=>{const m=by.get('sheet-'+x.r.line);return m&&!m[x.back?'photo_arriere':'photo_avant']});
-  let done=0,fail=0;const q=[...jobs];
+  let done=0,fail=0,err='';const q=[...jobs];
   await Promise.all(Array.from({length:3},async()=>{for(let x;x=q.shift();){
     try{
       const m=by.get('sheet-'+x.r.line),col=x.back?'photo_arriere':'photo_avant',p=`${m.id}-${x.back?'b':'a'}.jpg`;
-      const{error}=await sb.storage.from('photos').upload(p,await shrink(x.f),{contentType:'image/jpeg',upsert:true});if(error)throw error;
+      const up=await sb.storage.from('photos').upload(p,await shrink(x.f),{contentType:'image/jpeg'});if(up.error&&!/exist|duplicate/i.test(up.error.message||''))throw up.error;
       const e2=(await sb.from('muselets').update({[col]:p}).eq('id',m.id)).error;if(e2)throw e2;m[col]=p;
-    }catch{fail++}
+    }catch(e){fail++;err=err||(e&&e.message)||String(e)}
     done++;say(`Photos ${done}/${jobs.length}`+(fail?` (${fail} échecs)`:''));}}));
-  if(fail)say(`Photos ${done}/${jobs.length}, ${fail} échecs : relance l’import pour les refaire.`);
+  if(fail)say(`Photos ${done}/${jobs.length}, ${fail} échecs. Première erreur : ${err}. Relance l’import pour réessayer.`);
 }
 
 /* ---------- Démarrage ---------- */
