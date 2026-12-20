@@ -78,6 +78,7 @@ pre{max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap}
   <label class="f">E-mail<input id="l-mail" type="email" autocomplete="username" required></label>
   <label class="f">Mot de passe<input id="l-pw" type="password" autocomplete="current-password" required></label>
   <button class="btn p" type="submit">Se connecter</button>
+  <button class="btn" type="button" id="l-back" hidden>Retour à la collection</button>
   <p id="l-err" class="hint"></p>
  </form>
 </section>
@@ -219,7 +220,7 @@ const COLORS=['or','argent','rose','rouge','bleu','vert','noir','blanc','violet'
 const TYPES=['Générique','Marque','Série'];
 const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'}),numCmp=coll.compare;
 const euro=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-let sb,fam=[],mus=[],libres=[],famBy=new Map(),edit=null,pics={},pend={},last={},F={},P={},tt,triIdx=0,recentFams=[],binderTouched=false,ocrSug=[],ocrW=null,triBar=null,collapsed=new Set(),triTried=new Set();
+let sb,fam=[],mus=[],libres=[],famBy=new Map(),edit=null,pics={},pend={},last={},F={},P={},tt,triIdx=0,recentFams=[],binderTouched=false,ocrSug=[],ocrW=null,triBar=null,authed=false,collapsed=new Set(),triTried=new Set();
 const flt={q:'',type:'',binder:'',rang:'',fam:'',sort:'fam',view:store.get('view')==='plat'?'plat':'fam'};
 const recent=()=>recentFams.map(i=>famBy.get(i)).filter(Boolean);
 const mode=a=>{const c={};let b=null,n=0;for(const v of a){c[v]=(c[v]||0)+1;if(c[v]>n){n=c[v];b=v}}return b};
@@ -237,17 +238,21 @@ async function shrink(file){
 
 /* ---------- Connexion ---------- */
 function init(){const c=cfg();if(!window.supabase)throw new Error('bibliothèque Supabase non chargée (connexion internet ?)');sb=window.supabase.createClient(c.url,c.key)}
-function showLogin(){$('#app').hidden=true;$('nav').hidden=true;$('#login').hidden=false;const c=cfg();$('#cfg').hidden=!!(SUPABASE_URL&&SUPABASE_KEY);$('#l-url').value=c.url;$('#l-key').value=c.key}
+function showLogin(opt){$('#app').hidden=true;$('nav').hidden=true;$('#login').hidden=false;const c=cfg();$('#cfg').hidden=!!(SUPABASE_URL&&SUPABASE_KEY);$('#l-url').value=c.url;$('#l-key').value=c.key;$('#l-back').hidden=!opt}
+$('#l-back').onclick=()=>{$('#login').hidden=true;$('#app').hidden=false;$('nav').hidden=false};
 $('#login-form').onsubmit=async e=>{
   e.preventDefault();$('#l-err').textContent='';
   if(!(SUPABASE_URL&&SUPABASE_KEY)){store.set('sb_url',$('#l-url').value.trim());store.set('sb_key',$('#l-key').value.trim())}
-  try{init();const{error}=await sb.auth.signInWithPassword({email:$('#l-mail').value.trim(),password:$('#l-pw').value});if(error)throw error;enter()}
+  try{init();const{error}=await sb.auth.signInWithPassword({email:$('#l-mail').value.trim(),password:$('#l-pw').value});if(error)throw error;enter(true)}
   catch(err){$('#l-err').textContent='Connexion impossible : '+(err.message||err)}
 };
-async function enter(){
+async function enter(auth){
+  authed=!!auth;
   $('#login').hidden=true;$('#app').hidden=false;$('nav').hidden=false;$('#count').textContent='Chargement…';
-  try{[fam,mus,libres]=await Promise.all([fetchAll('familles'),fetchAll('muselets'),fetchAll('photos_libres').catch(()=>[])]);reindex();render()}
-  catch(e){$('#count').textContent='Erreur de chargement';toast(e.message||'Erreur de chargement.')}
+  $('#tools').textContent=authed?'Outils':'Se connecter';$('#t-tri').hidden=!authed;$('#t-add').hidden=!authed;
+  if(!authed)setTab('col');
+  try{[fam,mus,libres]=await Promise.all([fetchAll('familles'),fetchAll('muselets'),authed?fetchAll('photos_libres').catch(()=>[]):[]]);reindex();render()}
+  catch(e){$('#count').textContent='Erreur de chargement';toast(authed?(e.message||'Erreur de chargement.'):'Lecture sans connexion impossible : as-tu lancé le SQL de lecture libre ?')}
 }
 
 /* ---------- Onglets ---------- */
@@ -379,7 +384,7 @@ function render(){
   $('#f-sort').hidden=flt.view!=='plat';
   $('#v-grp').setAttribute('aria-pressed',flt.view!=='plat');$('#v-flat').setAttribute('aria-pressed',flt.view==='plat');
   const gr=flt.view!=='plat',G=$('#grid');
-  if(!l.length)G.className='grid',G.replaceChildren(h('div',{class:'empty',style:'grid-column:1/-1'},mus.length?'Aucun résultat pour ces filtres.':'Aucune capsule pour l’instant. Utilise Outils > Importer, ou l’onglet Ajouter.'));
+  if(!l.length)G.className='grid',G.replaceChildren(h('div',{class:'empty',style:'grid-column:1/-1'},mus.length?'Aucun résultat pour ces filtres.':authed?'Aucune capsule pour l’instant. Utilise Outils > Importer, ou l’onglet Ajouter.':'Aucune capsule à afficher. Connecte-toi pour en ajouter.'));
   else if(!gr)G.className='grid',G.replaceChildren(...l.map(m=>card(m,false)));
   else{
     G.className='';const by=new Map(),tot=new Map();
@@ -413,7 +418,7 @@ function openDetail(id){
     mus=mus.filter(x=>x.id!==id);$('#dlg').close();render();toast('Supprimée.')}},'Supprimer');
   $('#dlg').replaceChildren(h('div',{class:'two'},im(m.photo_avant),im(m.photo_arriere)),h('h3',{},f.nom||'?'),
     h('dl',{},rows.flatMap(r=>[h('dt',{},r[0]),h('dd',{},String(r[1]))])),
-    h('div',{class:'acts'},h('button',{class:'btn p',onclick:()=>startEdit(id)},'Modifier'),del,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer')));
+    h('div',{class:'acts'},authed&&h('button',{class:'btn p',onclick:()=>startEdit(id)},'Modifier'),authed&&del,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer')));
   $('#dlg').showModal();
 }
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
@@ -428,11 +433,11 @@ function renderFam(){
     return h('div',{class:'frow'},
       h('div',{class:'fn'},h('b',{},f.nom),h('span',{class:'sub'},`${f.type} · ${n}${f.total_attendu?' / '+f.total_attendu:''} capsule${n>1?'s':''}`)),
       h('div',{class:'acts',style:'flex-wrap:nowrap;align-items:center'},
-        h('label',{class:'chk',style:'padding:0'},h('input',{type:'checkbox',checked:!!f.complete,onchange:async e=>{
+        h('label',{class:'chk',style:'padding:0'},h('input',{type:'checkbox',checked:!!f.complete,disabled:authed?null:'',onchange:async e=>{
           const{data,error}=await sb.from('familles').update({complete:e.target.checked}).eq('id',f.id).select().single();
           if(error){e.target.checked=!e.target.checked;return toast('Échec de la mise à jour.')}put(fam,data);reindex();renderFam()}}),'Complète'),
         h('button',{class:'btn',onclick:()=>{flt.fam=f.id;render();setTab('col')}},'Voir'),
-        h('button',{class:'btn',onclick:()=>openFam(f.id)},'Modifier')));
+        authed&&h('button',{class:'btn',onclick:()=>openFam(f.id)},'Modifier')));
   }):[h('div',{class:'empty'},'Aucune famille.')]));
 }
 $('#fq').oninput=renderFam;$('#fc').onchange=renderFam;
@@ -626,13 +631,14 @@ function openAttach(x){
 
 /* ---------- Outils : import, sauvegarde ---------- */
 $('#tools').onclick=()=>{
+  if(!authed)return showLogin(true);
   const b=(t,fnc,c='btn')=>h('button',{class:c,onclick:fnc},t);
   const rs=h('input',{type:'file',accept:'.json,application/json',hidden:'',onchange:e=>restore(e.target.files[0])});
   $('#dlg').replaceChildren(h('h3',{},'Outils'),h('div',{class:'form'},
     b('Importer depuis le Sheet (ordinateur)',openImport),b('Chercher les doubles (par image)',openDoubles),
     b('Sauvegarder (fichier JSON)',()=>dl('muselets-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,familles:fam,muselets:mus},null,1),'application/json')),
     b('Exporter en tableau (CSV)',exportCSV),b('Restaurer une sauvegarde JSON',()=>rs.click()),rs,
-    b('Se déconnecter',async()=>{await sb.auth.signOut();$('#dlg').close();showLogin()},'btn d'),b('Fermer',()=>$('#dlg').close())));
+    b('Se déconnecter',async()=>{await sb.auth.signOut();$('#dlg').close();enter(false)},'btn d'),b('Fermer',()=>$('#dlg').close())));
   $('#dlg').showModal();
 };
 function dl(name,text,type){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove()}
@@ -646,7 +652,7 @@ async function restore(file){
   if(!file)return;
   try{const j=JSON.parse(await file.text());
     for(const[t,a]of[['familles',j.familles||[]],['muselets',j.muselets||[]]])for(let i=0;i<a.length;i+=200){const{error}=await sb.from(t).upsert(a.slice(i,i+200));if(error)throw error}
-    $('#dlg').close();await enter();toast('Sauvegarde restaurée.')}
+    $('#dlg').close();await enter(true);toast('Sauvegarde restaurée.')}
   catch(e){toast('Restauration impossible : '+(e.message||e))}
 }
 function openImport(){
@@ -708,7 +714,7 @@ async function runImport(recs,hit,miss,say){
   try{recentFams=JSON.parse(store.get('rf')||'[]')}catch{}
   buildForm();
   const c=cfg();if(!c.url||!c.key)return showLogin();
-  try{init();const{data}=await sb.auth.getSession();data.session?enter():showLogin()}
+  try{init();const{data}=await sb.auth.getSession();enter(!!data.session)}
   catch(e){showLogin();$('#l-err').textContent=e.message}
 })();
 </script>
