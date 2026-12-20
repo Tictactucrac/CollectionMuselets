@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes muselets</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e8ecef;--sf:#fff;--ink:#17202b;--mu:#5d6b7a;--ln:#cfd6dd;--ac:#1f5a43;--on:#fff;--foil:#b58a2e;--dg:#a3321f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1417;--sf:#182026;--ink:#e7ecef;--mu:#93a1ad;--ln:#2b3740;--ac:#6fc29a;--on:#0f1417;--foil:#d9b45a;--dg:#ee8a76;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1417;--sf:#182026;--ink:#e7ecef;--mu:#93a1ad;--ln:#2b3740;--ac:#6fc29a;--on:#0f1417;--foil:#d9b45a;--dg:#ee8a76;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Instrument Sans",system-ui,sans-serif;padding:0 14px 84px}
+main{max-width:960px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:18px 0 10px}
+h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0}
+.sub{color:var(--mu);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);font-size:16px}
+input[type=checkbox]{width:auto;margin:0}input[type=file]{padding:8px}
+textarea{min-height:80px;resize:vertical}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.bar .w{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.card{position:relative;display:block;padding:0;border:1px solid var(--ln);border-radius:6px;background:var(--sf);overflow:hidden;text-align:left}
+.card img,.noimg{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--ln)}
+.noimg{display:grid;place-items:center;color:var(--mu);font-size:12px}
+.cap{display:block;padding:5px 7px 6px;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty{position:absolute;top:5px;right:5px;padding:1px 7px;border-radius:9px;background:var(--foil);color:#fff;font:600 12px/1.6 "Instrument Sans",sans-serif;font-style:normal}
+.unr{position:absolute;top:7px;left:7px;width:10px;height:10px;border-radius:50%;background:var(--dg);border:2px solid var(--sf)}
+.empty{padding:40px 10px;text-align:center;color:var(--mu)}
+.form{display:grid;gap:12px;max-width:560px}.form h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:6px 0 0}
+.pics,.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pic{display:block;text-align:center;font-size:13px;color:var(--mu)}
+.pic .box{position:relative;display:grid;place-items:center;aspect-ratio:1;border:2px dashed var(--ln);border-radius:8px;background:var(--sf);overflow:hidden;margin-bottom:4px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic input{position:absolute;opacity:0;width:1px;height:1px}.pic:focus-within .box{border-color:var(--ac)}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+.chk{display:flex;align-items:center;gap:8px;align-self:end;padding:10px 0}
+.hint{padding:9px 11px;border-left:3px solid var(--foil);background:var(--sf);border-radius:4px;font-size:13.5px}.hint:empty{display:none}
+.btn{padding:11px 16px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);font-weight:500}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--on)}.btn.d{color:var(--dg)}.btn:disabled{opacity:.55}
+.chip{padding:5px 10px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--ln);border-radius:8px;background:var(--sf)}
+.frow .fn{min-width:0}.frow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--ln);z-index:5}
+nav button{flex:1;padding:11px;border:0;border-radius:8px;background:none;font-weight:600;color:var(--mu)}
+nav button[aria-current=true]{background:var(--ac);color:var(--on)}
+dialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);padding:16px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink)}
+dialog::backdrop{background:rgba(10,15,20,.6)}dialog h3{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.two img,.two .noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:var(--ln)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 14px}dt{color:var(--mu)}dd{margin:0}
+pre{max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:90%;padding:9px 14px;border-radius:8px;background:var(--ink);color:var(--bg);z-index:9;font-size:14px}
+#login{max-width:420px;margin:0 auto;padding-top:24px}
+</style>
+</head>
+<body>
+<main>
+<section id="login" hidden>
+ <h1>Mes muselets</h1>
+ <form id="login-form" class="form" style="margin-top:16px">
+  <div id="cfg" class="form">
+   <label class="f">URL du projet Supabase<input id="l-url" type="url" autocomplete="off" placeholder="https://xxxx.supabase.co"></label>
+   <label class="f">Clé « anon public »<input id="l-key" autocomplete="off"></label>
+  </div>
+  <label class="f">E-mail<input id="l-mail" type="email" autocomplete="username" required></label>
+  <label class="f">Mot de passe<input id="l-pw" type="password" autocomplete="current-password" required></label>
+  <button class="btn p" type="submit">Se connecter</button>
+  <p id="l-err" class="hint"></p>
+ </form>
+</section>
+<div id="app" hidden>
+ <header><div><h1>Mes muselets</h1><div class="sub" id="count">Chargement…</div></div><button class="btn" id="tools">Outils</button></header>
+ <section id="v-col">
+  <div class="bar">
+   <input class="w" type="search" id="q" placeholder="Rechercher une famille, un n°, un texte…" aria-label="Rechercher">
+   <select id="f-type" aria-label="Type"><option value="">Tous les types</option><option>Générique</option><option>Marque</option><option>Série</option></select>
+   <select id="f-binder" aria-label="Classeur"></select>
+   <select id="f-rang" aria-label="Rangement"><option value="">Rangées ou non</option><option value="1">Rangées</option><option value="0">Non rangées</option></select>
+   <select id="f-sort" aria-label="Tri"><option value="fam">Famille A → Z</option><option value="recent">Plus récentes</option><option value="binder">Classeur</option><option value="prix">Prix décroissant</option></select>
+   <div class="w" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+ </section>
+ <section id="v-fam" hidden>
+  <div class="bar">
+   <input type="search" id="fq" placeholder="Rechercher une famille…" aria-label="Rechercher une famille">
+   <select id="fc" aria-label="Complétude"><option value="">Toutes</option><option value="0">Incomplètes</option><option value="1">Complètes</option></select>
+  </div>
+  <div id="flist"></div>
+ </section>
+ <section id="v-add" hidden></section>
+</div>
+</main>
+<nav hidden><button id="t-col" aria-current="true">Collection</button><button id="t-fam" aria-current="false">Familles</button><button id="t-add" aria-current="false">Ajouter</button></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" hidden></div>
+<datalist id="dl-fam"></datalist><datalist id="dl-color"></datalist><datalist id="dl-binder"></datalist>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== Configuration : à renseigner avant le déploiement (sinon l'appli les demande à la connexion) ===== */
+const SUPABASE_URL='';   // ex. https://abcdefgh.supabase.co
+const SUPABASE_KEY='';   // clé « anon public » (Settings > API)
+
+const $=s=>document.querySelector(s);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='class')e.className=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e};
+
+/*PURE*/
+const strip=s=>String(s==null?'':s).replace(/[ÌÃ][\u0080-\u00BF]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const norm=s=>strip(s).toLowerCase().trim();
+const STOP=new Set(['de','du','des','la','le','les','et','fils','serie','and','d','l']);
+const tokens=s=>norm(s).split(/[^a-z0-9]+/).filter(t=>t&&!STOP.has(t)).sort().join(' ');
+function parsePhoto(name){
+  let b=name.replace(/\.[^.]+$/,''),back=false;
+  if(/_dos$/i.test(b)){back=true;b=b.replace(/_dos$/i,'')}
+  const m=b.match(/^(.*?)[_ ]?(\d+)$/);
+  return m?{key:tokens(m[1].replace(/_/g,' ')),idx:+m[2],back}:null;
+}
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');
+  const first=t.split('\n')[0],d=first.split(';').length>first.split(',').length?';':',';
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===d){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}
+    else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}
+  return rows;
+}
+function sheetRows(rows){
+  const hi=rows.findIndex(r=>norm(r[0])==='type');
+  if(hi<0)throw new Error('colonne « Type » introuvable (exporte bien l’onglet « Détail capsules »)');
+  const H=rows[hi].map(norm),f=(...a)=>H.findIndex(x=>a.includes(x));
+  const ix={type:f('type'),fam:f('marque / serie','marque/serie'),comp:f('complete','complete?'),col:f('couleur'),prix:f('prix'),num:f('n°','n','no'),rang:f('rangee ?','rangee?','rangee'),desc:f('description')};
+  if(ix.fam<0)throw new Error('colonne « Marque / Série » introuvable');
+  const bool=v=>/^(true|vrai|1|oui)$/i.test(String(v||'').trim()),get=(r,i)=>i<0?'':String(r[i]||'').trim();
+  const out=[];
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i],nom=get(r,ix.fam);if(!nom)continue;
+    const T=get(r,ix.type),type=['Générique','Marque','Série'].find(x=>norm(x)===norm(T))||'Marque';
+    const p=parseFloat(get(r,ix.prix).replace(',','.').replace(/[^\d.]/g,''));
+    out.push({line:i+1,type,nom,complete:bool(r[ix.comp]),couleur:get(r,ix.col)||null,prix:isNaN(p)?null:p,numero:get(r,ix.num)||null,rangee:bool(r[ix.rang]),description:get(r,ix.desc)||null});}
+  return out;
+}
+function matchPhotos(recs,files){
+  const by={};recs.forEach(r=>{(by[tokens(r.nom)]=by[tokens(r.nom)]||[]).push(r)});
+  const hit=[],miss=[];
+  for(const f of files){const p=parsePhoto(f.name),g=p&&by[p.key],r=g&&g[p.idx-1];
+    if(r)hit.push({f,r,back:p.back});else miss.push(f.name)}
+  return{hit,miss};
+}
+/*ENDPURE*/
+
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const cfg=()=>({url:(SUPABASE_URL||store.get('sb_url')||'').replace(/\/+$/,''),key:SUPABASE_KEY||store.get('sb_key')||''});
+const COLORS=['or','argent','rose','rouge','bleu','vert','noir','blanc','violet','orange','jaune','marron','crème','bordeaux','gris','bronze'];
+const TYPES=['Générique','Marque','Série'];
+const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'}),numCmp=coll.compare;
+const euro=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+let sb,fam=[],mus=[],famBy=new Map(),edit=null,pics={},last={},F={},P={},tt;
+const flt={q:'',type:'',binder:'',rang:'',fam:'',sort:'fam'};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)};
+const pic=p=>p?sb.storage.from('photos').getPublicUrl(p).data.publicUrl:null;
+const put=(arr,row)=>{const i=arr.findIndex(x=>x.id===row.id);if(i<0)arr.push(row);else arr[i]=row};
+const reindex=()=>{famBy=new Map(fam.map(f=>[f.id,f]))};
+async function fetchAll(t){let all=[],from=0;for(;;){const{data,error}=await sb.from(t).select('*').order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}return all}
+async function shrink(file){
+  const b=await createImageBitmap(file),r=Math.min(1,1000/Math.max(b.width,b.height));
+  const c=document.createElement('canvas');c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);
+  c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  return new Promise((ok,ko)=>c.toBlob(x=>x?ok(x):ko(new Error('image')),'image/jpeg',.82));
+}
+
+/* ---------- Connexion ---------- */
+function init(){const c=cfg();if(!window.supabase)throw new Error('bibliothèque Supabase non chargée (connexion internet ?)');sb=window.supabase.createClient(c.url,c.key)}
+function showLogin(){$('#app').hidden=true;$('nav').hidden=true;$('#login').hidden=false;const c=cfg();$('#cfg').hidden=!!(SUPABASE_URL&&SUPABASE_KEY);$('#l-url').value=c.url;$('#l-key').value=c.key}
+$('#login-form').onsubmit=async e=>{
+  e.preventDefault();$('#l-err').textContent='';
+  if(!(SUPABASE_URL&&SUPABASE_KEY)){store.set('sb_url',$('#l-url').value.trim());store.set('sb_key',$('#l-key').value.trim())}
+  try{init();const{error}=await sb.auth.signInWithPassword({email:$('#l-mail').value.trim(),password:$('#l-pw').value});if(error)throw error;enter()}
+  catch(err){$('#l-err').textContent='Connexion impossible : '+(err.message||err)}
+};
+async function enter(){
+  $('#login').hidden=true;$('#app').hidden=false;$('nav').hidden=false;$('#count').textContent='Chargement…';
+  try{[fam,mus]=await Promise.all([fetchAll('familles'),fetchAll('muselets')]);reindex();render()}
+  catch(e){$('#count').textContent='Erreur de chargement';toast(e.message||'Erreur de chargement.')}
+}
+
+/* ---------- Onglets ---------- */
+function setTab(n){
+  for(const k of['col','fam','add']){$('#v-'+k).hidden=k!==n;$('#t-'+k).setAttribute('aria-current',k===n)}
+  window.scrollTo(0,0);
+}
+$('#t-col').onclick=()=>{if(edit)cancelEdit();setTab('col')};
+$('#t-fam').onclick=()=>{if(edit)cancelEdit();setTab('fam')};
+$('#t-add').onclick=()=>{if(edit)cancelEdit();setTab('add')};
+
+/* ---------- Formulaire ---------- */
+function picker(side,label){
+  const im=h('img',{alt:'',hidden:true}),ph=h('span',{},'Prendre ou choisir une photo');
+  const inp=h('input',{type:'file',accept:'image/*',onchange:async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const b=await shrink(f);pics[side]=b;showPic(side,URL.createObjectURL(b))}catch{toast('Photo illisible, essaie-en une autre.')}
+    e.target.value='';
+  }});
+  P[side]={im,ph};
+  return h('label',{class:'pic'},h('span',{class:'box'},ph,im,inp),label);
+}
+function showPic(s,src){const{im,ph}=P[s];im.src=src||'';im.hidden=!src;ph.hidden=!!src}
+function field(key,label,type,extra={}){
+  const el=type==='textarea'?h('textarea',extra):h('input',{type,autocomplete:'off',...extra});
+  F[key]=el;return h('label',{class:'f'},label,el);
+}
+function buildForm(){
+  F.dup=h('div',{class:'hint',hidden:true});F.title=h('h2',{},'Nouveau muselet');
+  F.save=h('button',{class:'btn p',onclick:save},'Enregistrer');
+  F.cancel=h('button',{class:'btn',hidden:true,onclick:()=>{cancelEdit();setTab('col')}},'Annuler');
+  F.type=h('select',{},TYPES.map(t=>h('option',{value:t},t)));F.rangee=h('input',{type:'checkbox'});
+  $('#v-add').append(h('div',{class:'form'},F.title,
+    h('div',{class:'pics'},picker('front','Avant'),picker('back','Arrière')),
+    field('nom','Famille (marque ou série) *','text',{list:'dl-fam',oninput:famCheck}),
+    h('label',{class:'f'},'Type de famille',F.type),F.dup,
+    h('div',{class:'row2'},field('couleur','Couleur','text',{list:'dl-color',oninput:famCheck}),field('numero','N° (catalogue)','text',{oninput:famCheck})),
+    h('div',{class:'row2'},field('prix','Prix (€)','number',{step:'0.01',min:'0',inputmode:'decimal'}),field('quantite','Exemplaires','number',{min:'1',step:'1',inputmode:'numeric'})),
+    h('div',{class:'row2'},field('classeur','Classeur','text',{list:'dl-binder'}),h('label',{class:'chk'},F.rangee,'Rangée dans le classeur')),
+    field('cuvee','Cuvée / millésime','text'),
+    h('div',{class:'row2'},field('date_acquisition','Date d’acquisition','date'),field('lieu','Lieu d’acquisition','text')),
+    field('description','Description (couleurs, motif)','textarea'),
+    field('notes','Texte sur le muselet, infos complémentaires','textarea'),
+    h('div',{class:'acts'},F.save,F.cancel)));
+  fill(null);
+}
+function fill(x){
+  for(const k of['nom','couleur','numero','prix','classeur','cuvee','date_acquisition','lieu','description','notes'])F[k].value=x?(k==='nom'?(famBy.get(x.famille_id)||{}).nom||'':x[k]??''):(last[k]||'');
+  F.type.value=x?(famBy.get(x.famille_id)||{}).type||'Marque':(last.type||'Marque');F.type.disabled=false;
+  F.quantite.value=x?x.quantite||1:1;F.rangee.checked=x?!!x.rangee:!!last.rangee;
+  pics={};showPic('front',x&&x.photo_avant?pic(x.photo_avant):null);showPic('back',x&&x.photo_arriere?pic(x.photo_arriere):null);
+  F.title.textContent=x?'Modifier le muselet':'Nouveau muselet';F.cancel.hidden=!x;F.dup.hidden=true;
+}
+function famCheck(){
+  const m=fam.find(x=>norm(x.nom)===norm(F.nom.value));
+  F.type.disabled=!!m;if(m)F.type.value=m.type;
+  F.dup.hidden=true;if(!m||(!F.couleur.value.trim()&&!F.numero.value.trim()))return;
+  const d=mus.find(x=>x.id!==edit&&x.famille_id===m.id&&norm(x.couleur)===norm(F.couleur.value)&&norm(x.numero)===norm(F.numero.value));
+  if(!d)return;
+  F.dup.replaceChildren(`Déjà présent${d.classeur?' (classeur '+d.classeur+')':''}, ×${d.quantite}. `,
+    h('button',{class:'btn',onclick:async()=>{const{data,error}=await sb.from('muselets').update({quantite:d.quantite+1}).eq('id',d.id).select().single();if(error)return toast('Échec de l’ajout.');put(mus,data);render();fill(null);toast('Exemplaire ajouté.')}},'Ajouter un exemplaire'));
+  F.dup.hidden=false;
+}
+async function save(){
+  const nom=F.nom.value.trim();
+  if(!nom){toast('Indique la famille (marque ou série).');F.nom.focus();return}
+  F.save.disabled=true;F.save.textContent='Enregistrement…';
+  try{
+    const type=F.type.value;
+    let f=fam.find(x=>norm(x.nom)===norm(nom)&&x.type===type)||fam.find(x=>norm(x.nom)===norm(nom));
+    if(!f){const{data,error}=await sb.from('familles').insert({type,nom}).select().single();if(error)throw error;f=data;fam.push(f);reindex()}
+    const old=edit?mus.find(x=>x.id===edit):null,id=old?old.id:crypto.randomUUID(),v=k=>F[k].value.trim()||null;
+    const d={famille_id:f.id,couleur:v('couleur'),numero:v('numero'),prix:F.prix.value===''?null:+F.prix.value,quantite:Math.max(1,Math.round(+F.quantite.value)||1),classeur:v('classeur'),rangee:F.rangee.checked,cuvee:v('cuvee'),date_acquisition:F.date_acquisition.value||null,lieu:v('lieu'),description:v('description'),notes:v('notes')};
+    for(const[s,col,l]of[['front','photo_avant','a'],['back','photo_arriere','b']]){
+      if(!pics[s])continue;
+      const p=`${id}-${l}-${Date.now().toString(36)}.jpg`,{error}=await sb.storage.from('photos').upload(p,pics[s],{contentType:'image/jpeg'});
+      if(error)throw error;d[col]=p;if(old&&old[col])sb.storage.from('photos').remove([old[col]]);
+    }
+    const{data,error}=await(old?sb.from('muselets').update(d).eq('id',id):sb.from('muselets').insert({id,...d})).select().single();
+    if(error)throw error;put(mus,data);
+    last={type:f.type,classeur:d.classeur||'',lieu:d.lieu||'',date_acquisition:d.date_acquisition||'',rangee:d.rangee};
+    const was=!!old;edit=null;fill(null);render();toast('Enregistré.');if(was)setTab('col');
+  }catch(e){toast('Échec de l’enregistrement : '+(e.message||e))}
+  F.save.disabled=false;F.save.textContent='Enregistrer';
+}
+function cancelEdit(){edit=null;fill(null)}
+function startEdit(id){const x=mus.find(i=>i.id===id);if(!x)return;$('#dlg').close();edit=id;fill(x);setTab('add')}
+
+/* ---------- Collection ---------- */
+function opts(sel,all,vals,cur){const s=$(sel);s.replaceChildren(h('option',{value:''},all),...vals.map(v=>h('option',{value:v},v)));s.value=vals.includes(cur)?cur:'';return s.value}
+const fn=m=>(famBy.get(m.famille_id)||{}).nom||'';
+const SORT={
+  fam:(a,b)=>numCmp(fn(a),fn(b))||numCmp(a.numero||'',b.numero||'')||numCmp(a.couleur||'',b.couleur||''),
+  recent:(a,b)=>(b.created_at||'').localeCompare(a.created_at||''),
+  prix:(a,b)=>(b.prix==null?-1:b.prix)-(a.prix==null?-1:a.prix),
+  binder:(a,b)=>numCmp(a.classeur||'\uffff',b.classeur||'\uffff')||SORT.fam(a,b)};
+function card(m){
+  return h('button',{class:'card',onclick:()=>openDetail(m.id),'aria-label':fn(m)},
+    m.photo_avant?h('img',{src:pic(m.photo_avant),loading:'lazy',alt:''}):h('div',{class:'noimg'},'Pas de photo'),
+    h('span',{class:'cap'},fn(m)+(m.couleur?' · '+m.couleur:'')),
+    m.quantite>1&&h('i',{class:'qty'},'×'+m.quantite),!m.rangee&&h('i',{class:'unr',title:'Non rangée'}));
+}
+function render(){
+  const bi=[...new Set(mus.map(m=>m.classeur).filter(Boolean))].sort(numCmp);
+  flt.binder=opts('#f-binder','Tous les classeurs',bi,flt.binder);
+  $('#dl-binder').replaceChildren(...bi.map(v=>h('option',{value:v})));
+  $('#dl-fam').replaceChildren(...[...new Set(fam.map(f=>f.nom))].sort(numCmp).map(v=>h('option',{value:v})));
+  $('#dl-color').replaceChildren(...[...new Set([...COLORS,...mus.map(m=>norm(m.couleur)).filter(Boolean)])].map(v=>h('option',{value:v})));
+  const q=norm(flt.q);
+  const l=mus.filter(m=>{const f=famBy.get(m.famille_id)||{};
+    return(!q||norm([f.nom,m.couleur,m.numero,m.classeur,m.description,m.notes,m.cuvee,m.lieu].join(' ')).includes(q))&&(!flt.type||f.type===flt.type)&&(!flt.binder||m.classeur===flt.binder)&&(!flt.rang||(flt.rang==='1')===!!m.rangee)&&(!flt.fam||m.famille_id===flt.fam)}).sort(SORT[flt.sort]);
+  const tot=mus.reduce((n,m)=>n+(m.quantite||1),0);
+  $('#count').textContent=mus.length?`${mus.length} capsules · ${tot} exemplaires · ${fam.length} familles`+(l.length!==mus.length?` · ${l.length} affichées`:''):'Collection vide';
+  $('#chips').replaceChildren(...(flt.fam&&famBy.get(flt.fam)?[h('button',{class:'chip',onclick:()=>{flt.fam='';render()}},'Famille : '+famBy.get(flt.fam).nom+' ✕')]:[]));
+  $('#grid').replaceChildren(...(l.length?l.map(card):[h('div',{class:'empty',style:'grid-column:1/-1'},mus.length?'Aucun résultat pour ces filtres.':'Aucune capsule pour l’instant. Utilise Outils > Importer, ou l’onglet Ajouter.')]));
+  renderFam();
+}
+$('#q').oninput=e=>{flt.q=e.target.value;render()};
+for(const[id,k]of[['#f-type','type'],['#f-binder','binder'],['#f-rang','rang'],['#f-sort','sort']])$(id).onchange=e=>{flt[k]=e.target.value;render()};
+function openDetail(id){
+  const m=mus.find(i=>i.id===id);if(!m)return;const f=famBy.get(m.famille_id)||{};
+  const im=u=>u?h('img',{src:pic(u),alt:''}):h('div',{class:'noimg'},'Pas de photo');
+  const rows=[['Type',f.type],['Couleur',m.couleur],['N°',m.numero],['Prix',m.prix==null?null:euro(m.prix)],['Exemplaires',m.quantite],['Classeur',m.classeur],['Rangée',m.rangee?'Oui':'Non'],['Cuvée',m.cuvee],['Acquis',[m.date_acquisition&&new Date(m.date_acquisition).toLocaleDateString('fr-FR'),m.lieu].filter(Boolean).join(' · ')],['Description',m.description],['Texte / infos',m.notes]].filter(r=>r[1]!=null&&r[1]!=='');
+  const del=h('button',{class:'btn d',onclick:async()=>{
+    if(del.dataset.s!=='1'){del.dataset.s='1';del.textContent='Confirmer la suppression';return}
+    const{error}=await sb.from('muselets').delete().eq('id',id);if(error)return toast('Échec de la suppression.');
+    const ps=[m.photo_avant,m.photo_arriere].filter(Boolean);if(ps.length)sb.storage.from('photos').remove(ps);
+    mus=mus.filter(x=>x.id!==id);$('#dlg').close();render();toast('Supprimée.')}},'Supprimer');
+  $('#dlg').replaceChildren(h('div',{class:'two'},im(m.photo_avant),im(m.photo_arriere)),h('h3',{},f.nom||'?'),
+    h('dl',{},rows.flatMap(r=>[h('dt',{},r[0]),h('dd',{},String(r[1]))])),
+    h('div',{class:'acts'},h('button',{class:'btn p',onclick:()=>startEdit(id)},'Modifier'),del,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer')));
+  $('#dlg').showModal();
+}
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+/* ---------- Familles ---------- */
+function renderFam(){
+  const cnt=new Map();mus.forEach(m=>{const c=cnt.get(m.famille_id)||{n:0,q:0};c.n++;c.q+=m.quantite||1;cnt.set(m.famille_id,c)});
+  const q=norm($('#fq').value),c=$('#fc').value;
+  const l=fam.filter(f=>(!q||norm(f.nom).includes(q))&&(!c||(c==='1')===!!f.complete)).sort((a,b)=>numCmp(a.nom,b.nom));
+  $('#flist').replaceChildren(...(l.length?l.map(f=>{
+    const n=(cnt.get(f.id)||{n:0}).n;
+    return h('div',{class:'frow'},
+      h('div',{class:'fn'},h('b',{},f.nom),h('span',{class:'sub'},`${f.type} · ${n}${f.total_attendu?' / '+f.total_attendu:''} capsule${n>1?'s':''}`)),
+      h('div',{class:'acts',style:'flex-wrap:nowrap;align-items:center'},
+        h('label',{class:'chk',style:'padding:0'},h('input',{type:'checkbox',checked:!!f.complete,onchange:async e=>{
+          const{data,error}=await sb.from('familles').update({complete:e.target.checked}).eq('id',f.id).select().single();
+          if(error){e.target.checked=!e.target.checked;return toast('Échec de la mise à jour.')}put(fam,data);reindex();renderFam()}}),'Complète'),
+        h('button',{class:'btn',onclick:()=>{flt.fam=f.id;render();setTab('col')}},'Voir'),
+        h('button',{class:'btn',onclick:()=>openFam(f.id)},'Modifier')));
+  }):[h('div',{class:'empty'},'Aucune famille.')]));
+}
+$('#fq').oninput=renderFam;$('#fc').onchange=renderFam;
+function openFam(id){
+  const f=famBy.get(id),n=mus.filter(m=>m.famille_id===id).length;
+  const i={nom:h('input',{value:f.nom}),type:h('select',{},TYPES.map(t=>h('option',{value:t,selected:t===f.type?'':null},t))),total:h('input',{type:'number',min:'1',value:f.total_attendu==null?'':f.total_attendu}),complete:h('input',{type:'checkbox',checked:!!f.complete}),notes:h('textarea',{},f.notes||'')};
+  const lab=(t,e)=>h('label',{class:'f'},t,e);
+  const del=h('button',{class:'btn d',disabled:n?'':null,onclick:async()=>{
+    if(del.dataset.s!=='1'){del.dataset.s='1';del.textContent='Confirmer';return}
+    const{error}=await sb.from('familles').delete().eq('id',id);if(error)return toast('Échec de la suppression.');
+    fam=fam.filter(x=>x.id!==id);reindex();$('#dlg').close();render()}},n?'Supprimer (famille non vide)':'Supprimer');
+  $('#dlg').replaceChildren(h('h3',{},'Modifier la famille'),h('div',{class:'form'},
+    lab('Nom',i.nom),lab('Type',i.type),lab('Nombre total attendu (série ou couleurs)',i.total),
+    h('label',{class:'chk'},i.complete,'Famille complète'),lab('Notes',i.notes),
+    h('div',{class:'acts'},h('button',{class:'btn p',onclick:async()=>{
+      const nom=i.nom.value.trim();if(!nom)return toast('Le nom est obligatoire.');
+      const{data,error}=await sb.from('familles').update({nom,type:i.type.value,total_attendu:+i.total.value||null,complete:i.complete.checked,notes:i.notes.value.trim()||null}).eq('id',id).select().single();
+      if(error)return toast('Échec : '+(error.message||error));put(fam,data);reindex();$('#dlg').close();render()}},'Enregistrer'),
+      del,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
+  $('#dlg').showModal();
+}
+
+/* ---------- Outils : import, sauvegarde ---------- */
+$('#tools').onclick=()=>{
+  const b=(t,fnc,c='btn')=>h('button',{class:c,onclick:fnc},t);
+  const rs=h('input',{type:'file',accept:'.json,application/json',hidden:'',onchange:e=>restore(e.target.files[0])});
+  $('#dlg').replaceChildren(h('h3',{},'Outils'),h('div',{class:'form'},
+    b('Importer depuis le Sheet (ordinateur)',openImport),
+    b('Sauvegarder (fichier JSON)',()=>dl('muselets-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,familles:fam,muselets:mus},null,1),'application/json')),
+    b('Exporter en tableau (CSV)',exportCSV),b('Restaurer une sauvegarde JSON',()=>rs.click()),rs,
+    b('Se déconnecter',async()=>{await sb.auth.signOut();$('#dlg').close();showLogin()},'btn d'),b('Fermer',()=>$('#dlg').close())));
+  $('#dlg').showModal();
+};
+function dl(name,text,type){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove()}
+function exportCSV(){
+  const c=v=>{v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=['Type','Marque / Série','Famille complète','Couleur','N°','Prix','Exemplaires','Classeur','Rangée','Cuvée','Date acquisition','Lieu','Description','Notes','Photo avant','Photo arrière'];
+  const rows=mus.slice().sort(SORT.fam).map(m=>{const f=famBy.get(m.famille_id)||{};return[f.type,f.nom,f.complete?'VRAI':'FAUX',m.couleur,m.numero,m.prix,m.quantite,m.classeur,m.rangee?'VRAI':'FAUX',m.cuvee,m.date_acquisition,m.lieu,m.description,m.notes,pic(m.photo_avant),pic(m.photo_arriere)]});
+  dl('muselets-'+new Date().toISOString().slice(0,10)+'.csv','\uFEFF'+[head,...rows].map(r=>r.map(c).join(',')).join('\n'),'text/csv');
+}
+async function restore(file){
+  if(!file)return;
+  try{const j=JSON.parse(await file.text());
+    for(const[t,a]of[['familles',j.familles||[]],['muselets',j.muselets||[]]])for(let i=0;i<a.length;i+=200){const{error}=await sb.from(t).upsert(a.slice(i,i+200));if(error)throw error}
+    $('#dlg').close();await enter();toast('Sauvegarde restaurée.')}
+  catch(e){toast('Restauration impossible : '+(e.message||e))}
+}
+function openImport(){
+  let recs=null,files=[],res=null;
+  const st=h('p',{class:'sub'},'Choisis le CSV, puis le dossier de photos.'),miss=h('details',{hidden:true});
+  const go=h('button',{class:'btn p',disabled:'',onclick:run},'Lancer l’import');
+  const analyse=()=>{
+    if(!recs)return;
+    let t=`${recs.length} lignes · ${new Set(recs.map(r=>r.type+'|'+norm(r.nom))).size} familles.`;
+    if(files.length){res=matchPhotos(recs,files);t+=` ${files.length} photos : ${res.hit.length} rattachées, ${res.miss.length} sans correspondance.`;
+      miss.hidden=!res.miss.length;miss.replaceChildren(h('summary',{},'Photos sans correspondance'),h('pre',{},res.miss.join('\n')))}
+    st.textContent=t;go.disabled=false;
+  };
+  const csv=h('input',{type:'file',accept:'.csv,text/csv',onchange:async e=>{try{recs=sheetRows(parseCSV(await e.target.files[0].text()));analyse()}catch(err){recs=null;go.disabled=true;st.textContent='CSV illisible : '+err.message}}});
+  const ph=h('input',{type:'file',accept:'image/*',multiple:'',webkitdirectory:'',onchange:e=>{files=[...e.target.files].filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name));analyse()}});
+  async function run(){go.disabled=true;try{await runImport(recs,res?res.hit:[],t=>st.textContent=t);render();st.textContent+=' Terminé.'}catch(e){st.textContent='Erreur : '+(e.message||e);go.disabled=false}}
+  $('#dlg').replaceChildren(h('h3',{},'Importer depuis le Sheet'),h('div',{class:'form'},
+    h('p',{class:'sub'},'1) Dans le Sheet, onglet « Détail capsules » : Fichier > Télécharger > CSV. 2) Télécharge le dossier Drive « capsules » et décompresse-le. Relancer l’import est sans risque : les lignes et photos déjà importées sont ignorées.'),
+    h('label',{class:'f'},'Fichier CSV',csv),h('label',{class:'f'},'Dossier de photos',ph),st,miss,
+    h('div',{class:'acts'},go,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
+}
+async function runImport(recs,hit,say){
+  say('Familles…');
+  const key=r=>r.type+'|'+norm(r.nom),ex=new Map(fam.map(f=>[f.type+'|'+norm(f.nom),f])),nf=new Map();
+  for(const r of recs){const e=nf.get(key(r));if(e)e.complete=e.complete||r.complete;else if(!ex.has(key(r)))nf.set(key(r),{type:r.type,nom:r.nom,complete:r.complete})}
+  const fl=[...nf.values()];
+  for(let i=0;i<fl.length;i+=200){const{data,error}=await sb.from('familles').insert(fl.slice(i,i+200)).select();if(error)throw error;data.forEach(f=>{fam.push(f);ex.set(f.type+'|'+norm(f.nom),f)})}
+  reindex();
+  const have=new Set(mus.map(m=>m.source_ref).filter(Boolean));
+  const rows=recs.filter(r=>!have.has('sheet-'+r.line)).map(r=>({famille_id:ex.get(key(r)).id,couleur:r.couleur,prix:r.prix,numero:r.numero,rangee:r.rangee,description:r.description,source_ref:'sheet-'+r.line}));
+  for(let i=0;i<rows.length;i+=200){say(`Capsules ${Math.min(i+200,rows.length)}/${rows.length}`);const{data,error}=await sb.from('muselets').insert(rows.slice(i,i+200)).select();if(error)throw error;mus.push(...data)}
+  const by=new Map(mus.filter(m=>m.source_ref).map(m=>[m.source_ref,m]));
+  const jobs=hit.filter(x=>{const m=by.get('sheet-'+x.r.line);return m&&!m[x.back?'photo_arriere':'photo_avant']});
+  let done=0,fail=0;const q=[...jobs];
+  await Promise.all(Array.from({length:3},async()=>{for(let x;x=q.shift();){
+    try{
+      const m=by.get('sheet-'+x.r.line),col=x.back?'photo_arriere':'photo_avant',p=`${m.id}-${x.back?'b':'a'}.jpg`;
+      const{error}=await sb.storage.from('photos').upload(p,await shrink(x.f),{contentType:'image/jpeg',upsert:true});if(error)throw error;
+      const e2=(await sb.from('muselets').update({[col]:p}).eq('id',m.id)).error;if(e2)throw e2;m[col]=p;
+    }catch{fail++}
+    done++;say(`Photos ${done}/${jobs.length}`+(fail?` (${fail} échecs)`:''));}}));
+  if(fail)say(`Photos ${done}/${jobs.length}, ${fail} échecs : relance l’import pour les refaire.`);
+}
+
+/* ---------- Démarrage ---------- */
+(async()=>{
+  buildForm();
+  const c=cfg();if(!c.url||!c.key)return showLogin();
+  try{init();const{data}=await sb.auth.getSession();data.session?enter():showLogin()}
+  catch(e){showLogin();$('#l-err').textContent=e.message}
+})();
+</script>
+</body>
+</html>
