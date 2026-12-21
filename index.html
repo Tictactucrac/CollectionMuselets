@@ -150,21 +150,28 @@ function sheetRows(rows){
   const hi=rows.findIndex(r=>norm(r[0])==='type');
   if(hi<0)throw new Error('colonne « Type » introuvable (exporte bien l’onglet « Détail capsules »)');
   const H=rows[hi].map(norm),f=(...a)=>H.findIndex(x=>a.includes(x));
-  const ix={type:f('type'),fam:f('marque / serie','marque/serie'),comp:f('complete','complete?'),col:f('couleur'),prix:f('prix'),num:f('n°','n','no'),rang:f('rangee ?','rangee?','rangee'),desc:f('description')};
+  const ix={type:f('type'),fam:f('marque / serie','marque/serie'),comp:f('complete','complete?'),col:f('couleur'),prix:f('prix'),num:f('n°','n','no'),rang:f('rangee ?','rangee?','rangee'),desc:f('description'),fa:f('avant_fichier'),fr:f('arriere_fichier')};
   if(ix.fam<0)throw new Error('colonne « Marque / Série » introuvable');
   const bool=v=>/^(true|vrai|1|oui)$/i.test(String(v||'').trim()),get=(r,i)=>i<0?'':String(r[i]||'').trim();
   const out=[];
   for(let i=hi+1;i<rows.length;i++){const r=rows[i],nom=get(r,ix.fam);if(!nom)continue;
     const T=get(r,ix.type),type=['Générique','Marque','Série'].find(x=>norm(x)===norm(T))||'Marque';
     const p=parseFloat(get(r,ix.prix).replace(',','.').replace(/[^\d.]/g,''));
-    out.push({line:i+1,type,nom,complete:bool(r[ix.comp]),couleur:get(r,ix.col)||null,prix:isNaN(p)?null:p,numero:get(r,ix.num)||null,rangee:bool(r[ix.rang]),description:get(r,ix.desc)||null});}
+    out.push({line:i+1,type,nom,complete:bool(r[ix.comp]),couleur:get(r,ix.col)||null,prix:isNaN(p)?null:p,numero:get(r,ix.num)||null,rangee:bool(r[ix.rang]),description:get(r,ix.desc)||null,fAvant:get(r,ix.fa)||null,fArriere:get(r,ix.fr)||null});}
   return out;
 }
+const fkey=n=>strip(n).toLowerCase().replace(/\s+/g,'');
 function matchPhotos(recs,files){
-  const by=new Map();recs.forEach(r=>{const k=tokens(r.nom);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
-  const keys=[...by.keys()].filter(Boolean),used=new Set(),hit=[],miss=[];
+  const by=new Map(),byName=new Map(files.map(f=>[fkey(f.name),f]));
+  recs.forEach(r=>{const k=tokens(r.nom);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
+  const keys=[...by.keys()].filter(Boolean),used=new Set(),taken=new Set(),hit=[],miss=[];
+  for(const r of recs)for(const back of[false,true]){
+    const nm=back?r.fArriere:r.fAvant,f=nm&&byName.get(fkey(nm));
+    if(f){hit.push({f,r,back});taken.add(f);used.add(r.line+'|'+back)}
+  }
   const has=(r,n)=>{const re=new RegExp('(^|[^0-9])'+n+'([^0-9]|$)');return norm(r.numero)===String(n)||re.test(r.description||'')||re.test(r.couleur||'')||re.test(r.numero||'')};
   for(const f of files){
+    if(taken.has(f))continue;
     const p=parsePhoto(f.name);let g=p&&by.get(p.key),r=null;
     if(p&&!g){const ft=new Set(p.key.split(' ')),k=keys.filter(k=>k.split(' ').every(t=>ft.has(t))).sort((a,b)=>b.length-a.length)[0];if(k)g=by.get(k)}
     if(g){const n=p.idx==null?1:p.idx;r=(n>=1&&n<=g.length&&g[n-1])||g.find(x=>has(x,n))||null}
