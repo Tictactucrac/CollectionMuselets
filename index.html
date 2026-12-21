@@ -179,6 +179,11 @@ function matchPhotos(recs,files){
   }
   return{hit,miss};
 }
+function staleLibres(libres,recs,by){
+  const refs=new Map();
+  for(const r of recs)for(const back of[false,true]){const nm=back?r.fArriere:r.fAvant;if(nm){const k=fkey(nm);if(!refs.has(k))refs.set(k,[]);refs.get(k).push({line:r.line,back})}}
+  return libres.filter(l=>(refs.get(fkey(l.nom_fichier))||[]).some(e=>{const m=by.get('sheet-'+e.line);return m&&m[e.back?'photo_arriere':'photo_avant']}));
+}
 const IGN=new Set(['champagne','brut','vin','cuvee','reserve','premier','cru','grand','extra','demi','sec','blanc','noir','rose','maison','fondee','epernay','reims','france','mousseux','nature','vintage','millesime','sans','dosage']);
 function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function suggest(text,fams,limit=6){
@@ -675,9 +680,9 @@ function openImport(){
   };
   const csv=h('input',{type:'file',accept:'.csv,text/csv',onchange:async e=>{try{recs=sheetRows(parseCSV(await e.target.files[0].text()));analyse()}catch(err){recs=null;go.disabled=true;st.textContent='CSV illisible : '+err.message}}});
   const ph=h('input',{type:'file',accept:'image/*',multiple:'',webkitdirectory:'',onchange:e=>{files=[...e.target.files].filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name));analyse()}});
-  async function run(){go.disabled=true;try{await runImport(recs,res?res.hit:[],res?res.miss:[],t=>st.textContent=t);render();st.textContent+=' Terminé.'}catch(e){st.textContent='Erreur : '+(e.message||e);go.disabled=false}}
+  async function run(){go.disabled=true;try{const n=await runImport(recs,res?res.hit:[],res?res.miss:[],t=>st.textContent=t);render();st.textContent+=' Terminé.'+(n?` ${n} photos déjà rangées retirées de « À trier ».`:'')}catch(e){st.textContent='Erreur : '+(e.message||e);go.disabled=false}}
   $('#dlg').replaceChildren(h('h3',{},'Importer depuis le Sheet'),h('div',{class:'form'},
-    h('p',{class:'sub'},'1) Dans le Sheet, onglet « Détail capsules » : Fichier > Télécharger > CSV. 2) Télécharge le dossier Drive « capsules » et décompresse-le. Relancer l’import est sans risque : les lignes et photos déjà importées sont ignorées.'),
+    h('p',{class:'sub'},'1) Dans le Sheet, onglet « Détail capsules » : Fichier > Télécharger > CSV. 2) Télécharge le dossier Drive « capsules » et décompresse-le. Relancer l’import est sans risque : les lignes et photos déjà importées sont ignorées, et les photos déjà rangées sont retirées de « À trier » (le dossier de photos est facultatif dans ce cas).'),
     h('label',{class:'f'},'Fichier CSV',csv),h('label',{class:'f'},'Dossier de photos',ph),st,miss,
     h('div',{class:'acts'},go,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
 }
@@ -704,6 +709,13 @@ async function runImport(recs,hit,miss,say){
     }catch(e){fail++;err=err||(e&&e.message)||String(e)}
     done++;say(`Photos ${done}/${jobs.length}`+(fail?` (${fail} échecs)`:''));}}));
   if(fail)say(`Photos ${done}/${jobs.length}, ${fail} échecs. Première erreur : ${err}. Relance l’import pour réessayer.`);
+  const stale=staleLibres(libres,recs,by);
+  for(let i=0;i<stale.length;i+=100){
+    const part=stale.slice(i,i+100),ids=part.map(l=>l.id);
+    const{error}=await sb.from('photos_libres').delete().in('id',ids);if(error)throw error;
+    sb.storage.from('photos').remove(part.map(l=>l.chemin));
+    libres=libres.filter(l=>!ids.includes(l.id));
+  }
   const have2=new Set(libres.map(l=>l.nom_fichier)),todo=miss.filter(f=>!have2.has(f.name));
   let d2=0,f2=0,e2='';const q2=[...todo];
   await Promise.all(Array.from({length:3},async()=>{for(let f;f=q2.shift();){
@@ -714,6 +726,7 @@ async function runImport(recs,hit,miss,say){
     }catch(e){f2++;e2=e2||(e&&e.message)||String(e)}
     d2++;say(`Photos à trier ${d2}/${todo.length}`+(f2?` (${f2} échecs)`:''));}}));
   if(f2)say(`Photos à trier : ${f2} échecs. Première erreur : ${e2}. Relance l’import pour réessayer.`);
+  return stale.length;
 }
 
 /* ---------- Démarrage ---------- */
