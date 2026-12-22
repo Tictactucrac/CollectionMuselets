@@ -224,6 +224,45 @@ function hashImage(img,iw,ih,mk){
   }
   return out+rgb.map(v=>Math.round(v/72).toString(16).padStart(2,'0')).join('');
 }
+const median=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+function detectCapsules(img,T){
+  const W=img.width,H=img.height,d=img.data,N=W*H,bd=[],b=Math.max(1,Math.round(Math.min(W,H)*0.03));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<b||y<b||x>=W-b||y>=H-b)bd.push((y*W+x)*4);
+  const md=c=>median(bd.map(i=>d[i+c])),bg=[md(0),md(1),md(2)],far=new Uint8Array(N);
+  for(let i=0;i<N;i++){const k=i*4;far[i]=Math.max(Math.abs(d[k]-bg[0]),Math.abs(d[k+1]-bg[1]),Math.abs(d[k+2]-bg[2]))>T?1:0}
+  const out=new Uint8Array(N),st=[],push=i=>{if(!far[i]&&!out[i]){out[i]=1;st.push(i)}};
+  for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+  while(st.length){const i=st.pop(),x=i%W,y=(i/W)|0;if(x>0)push(i-1);if(x<W-1)push(i+1);if(y>0)push(i-W);if(y<H-1)push(i+W)}
+  const lab=new Int32Array(N),comps=[];
+  for(let i=0;i<N;i++){
+    if(out[i]||lab[i])continue;
+    let area=0,x0=W,y0=H,x1=0,y1=0;const s=[i];lab[i]=1;
+    while(s.length){const j=s.pop(),x=j%W,y=(j/W)|0;area++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&!out[j-1]&&!lab[j-1]){lab[j-1]=1;s.push(j-1)}if(x<W-1&&!out[j+1]&&!lab[j+1]){lab[j+1]=1;s.push(j+1)}
+      if(y>0&&!out[j-W]&&!lab[j-W]){lab[j-W]=1;s.push(j-W)}if(y<H-1&&!out[j+W]&&!lab[j+W]){lab[j+W]=1;s.push(j+W)}}
+    comps.push({area,x0,y0,x1,y1});
+  }
+  const cand=comps.filter(c=>c.area>=Math.max(12,N*0.0004));
+  if(!cand.length)return[];
+  const m0=median(cand.map(c=>c.area)),singles=cand.filter(c=>c.area<=1.8*m0&&c.area>=0.35*m0);
+  const A=singles.length?median(singles.map(c=>c.area)):m0,dia=Math.sqrt(4*A/Math.PI),res=[];
+  for(const c of cand){
+    if(c.area<0.35*A)continue;
+    const w=c.x1-c.x0+1,hh=c.y1-c.y0+1;
+    if(c.area>1.8*A){const nc=Math.max(1,Math.round(w/dia)),nr=Math.max(1,Math.round(hh/dia));
+      for(let r=0;r<nr;r++)for(let q=0;q<nc;q++)res.push({cx:c.x0+w*(q+.5)/nc,cy:c.y0+hh*(r+.5)/nr,s:Math.max(w/nc,hh/nr)})}
+    else res.push({cx:(c.x0+c.x1+1)/2,cy:(c.y0+c.y1+1)/2,s:Math.max(w,hh)});
+  }
+  res.sort((a,b)=>a.cy-b.cy);
+  const lines=[];
+  for(const b of res){const l=lines.find(l=>Math.abs(l.cy-b.cy)<b.s*0.5);if(l){l.items.push(b);l.cy=l.items.reduce((s,x)=>s+x.cy,0)/l.items.length}else lines.push({cy:b.cy,items:[b]})}
+  return lines.sort((a,b)=>a.cy-b.cy).flatMap(l=>l.items.sort((a,b)=>a.cx-b.cx));
+}
+function gridBoxes(W,H,rows,cols,margin){
+  const mx=W*margin,my=H*margin,cw=(W-2*mx)/cols,ch=(H-2*my)/rows,s=Math.min(cw,ch),out=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push({cx:mx+cw*(c+.5),cy:my+ch*(r+.5),s});
+  return out;
+}
 /*ENDPURE*/
 
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -430,8 +469,9 @@ function openDetail(id){
     mus=mus.filter(x=>x.id!==id);$('#dlg').close();render();toast('Supprimée.')}},'Supprimer');
   $('#dlg').replaceChildren(h('div',{class:'two'},im(m.photo_avant),im(m.photo_arriere)),h('h3',{},f.nom||'?'),
     h('dl',{},rows.flatMap(r=>[h('dt',{},r[0]),h('dd',{},String(r[1]))])),
+    authed?h('div',{class:'acts',style:'margin-bottom:10px'},h('button',{class:'btn',onclick:()=>chgQty(m,1)},'+1 exemplaire'),m.quantite>1?h('button',{class:'btn',onclick:()=>chgQty(m,-1)},'−1 exemplaire'):null):null,
     h('div',{class:'acts'},authed&&h('button',{class:'btn p',onclick:()=>startEdit(id)},'Modifier'),authed&&del,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer')));
-  $('#dlg').showModal();
+  if(!$('#dlg').open)$('#dlg').showModal();
 }
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 
@@ -485,7 +525,7 @@ function renderTri(){
     const pair=h('input',{type:'checkbox'});
     triBar=h('div',{},h('div',{class:'acts',style:'margin-bottom:8px'},
       h('label',{class:'btn p'},'Importer des photos',h('input',{type:'file',accept:'image/*',multiple:'',class:'vh',onchange:e=>{uploadTri([...e.target.files],pair.checked);e.target.value=''}})),
-      h('label',{class:'chk',style:'padding:0'},pair,'2 photos par capsule (avant puis arrière)')),h('p',{class:'sub',id:'tri-st'}));
+      h('button',{class:'btn',onclick:openMass},'Photo de plusieurs capsules'),h('label',{class:'chk',style:'padding:0'},pair,'2 photos par capsule (avant puis arrière)')),h('p',{class:'sub',id:'tri-st'}));
   }
   const box=$('#tri');
   if(!libres.length){box.replaceChildren(triBar,h('div',{class:'empty'},'Aucune photo à trier. Importe les photos de tes nouvelles capsules avec le bouton ci-dessus.'));return}
@@ -506,7 +546,7 @@ function renderTri(){
       h('div',{class:'fn'},h('b',{},fn(m)+(m.couleur?' · '+m.couleur:'')),h('span',{class:'sub'},`×${m.quantite||1}${m.classeur?' · classeur '+m.classeur:''}`)),
       h('button',{class:'btn',onclick:()=>addCopy(m,[x,comp].filter(Boolean))},'Même capsule (+1)')))):null,
     sugg.length?h('div',{},h('p',{class:'sub'},'Famille probable ou récente :'),h('div',{class:'chips'},sugg.map(f=>h('button',{class:'chip',onclick:()=>startFromLibre(x,comp,f)},f.nom)))):null,
-    h('div',{class:'acts',style:'margin-top:12px'},h('button',{class:'btn p',onclick:()=>startFromLibre(x,comp)},'Nouvelle capsule'),h('button',{class:'btn',onclick:()=>openAttach(x)},'Rattacher à une capsule'),h('button',{class:'btn',onclick:()=>{triIdx=(triIdx+1)%L.length;renderTri()}},'Passer'),del));
+    h('div',{class:'acts',style:'margin-top:12px'},h('button',{class:'btn p',onclick:()=>startFromLibre(x,comp)},'Nouvelle capsule'),h('button',{class:'btn',onclick:()=>openAttach(x,comp,true)},'Double d’une capsule'),h('button',{class:'btn',onclick:()=>openAttach(x,comp,false)},'Rattacher à une capsule'),h('button',{class:'btn',onclick:()=>{triIdx=(triIdx+1)%L.length;renderTri()}},'Passer'),del));
 }
 function startFromLibre(x,comp,f0){
   const f=x.cote==='avant'?x:comp,b=x.cote==='arriere'?x:comp;
@@ -523,12 +563,18 @@ async function ensureHash(x){
 }
 function nearest(hs,k=3){return hs?mus.filter(m=>m.hash).map(m=>({m,s:similar(hs,m.hash)})).filter(o=>o.s!=null).sort((a,b)=>a.s-b.s).slice(0,k).map(o=>o.m):[]}
 async function addCopy(m,xs){
-  const bk=xs.find(y=>y.cote==='arriere'),upd={quantite:(m.quantite||1)+1};
+  const fr=xs.find(y=>y.cote==='avant'),bk=xs.find(y=>y.cote==='arriere'),upd={quantite:(m.quantite||1)+1};
+  if(fr&&!m.photo_avant){upd.photo_avant=fr.chemin;if(fr.hash)upd.hash=fr.hash}
   if(bk&&!m.photo_arriere)upd.photo_arriere=bk.chemin;
   const{data,error}=await sb.from('muselets').update(upd).eq('id',m.id).select().single();
   if(error)return toast('Échec : '+(error.message||error));
-  put(mus,data);for(const y of xs)await dropLibre(y,!!(upd.photo_arriere&&y===bk));
+  put(mus,data);for(const y of xs)await dropLibre(y,(y===fr&&upd.photo_avant===y.chemin)||(y===bk&&upd.photo_arriere===y.chemin));
   render();toast('Exemplaire ajouté.');
+}
+async function chgQty(m,d){
+  const{data,error}=await sb.from('muselets').update({quantite:Math.max(1,(m.quantite||1)+d)}).eq('id',m.id).select().single();
+  if(error)return toast('Échec : '+(error.message||error));
+  put(mus,data);render();openDetail(m.id);
 }
 async function uploadTri(files,pair){
   files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>numCmp(a.name,b.name)||a.lastModified-b.lastModified);
@@ -614,10 +660,10 @@ async function openDoubles(){
   };
   draw();
 }
-function openAttach(x){
+function openAttach(x,comp,dbl){
   const q=h('input',{type:'search',placeholder:'Famille, couleur, n°, description…'}),list=h('div',{});
   const draw=()=>{
-    const s=norm(q.value),l=s?mus.filter(m=>norm([fn(m),m.couleur,m.numero,m.description,m.classeur].join(' ')).includes(s)).slice(0,30):[];
+    const s=norm(q.value),l=s?mus.filter(m=>norm([fn(m),m.couleur,m.numero,m.description,m.classeur].join(' ')).includes(s)).slice(0,30):(dbl?nearest(x.hash,8):[]);
     list.replaceChildren(...(l.length?l.map(m=>h('button',{class:'frow',style:'width:100%;text-align:left',onclick:()=>choose(m)},
       h('div',{class:'fn'},h('b',{},fn(m)+(m.couleur?' · '+m.couleur:'')),h('span',{class:'sub'},[m.numero&&'N° '+m.numero,m.description].filter(Boolean).join(' · ')||'—')),
       m.photo_avant?h('img',{src:pic(m.photo_avant),alt:'',style:'width:44px;height:44px;object-fit:cover;border-radius:4px'}):null)):[h('div',{class:'empty'},s?'Aucun résultat.':'Tape pour chercher une capsule.')]));
@@ -632,36 +678,140 @@ function openAttach(x){
       $('#dlg').close();render();toast('Photo rattachée.');
     };
     $('#dlg').replaceChildren(h('h3',{},fn(m)+(m.couleur?' · '+m.couleur:'')),
-      h('p',{class:'sub'},'Photo à rattacher :'),h('div',{class:'two'},h('img',{src:pic(x.chemin),alt:''})),
+      h('p',{class:'sub'},dbl?'Photo de ce double :':'Photo à rattacher :'),h('div',{class:'two'},h('img',{src:pic(x.chemin),alt:''}),comp?h('img',{src:pic(comp.chemin),alt:''}):null),
       h('p',{class:'sub'},'Photos actuelles (avant, arrière) :'),h('div',{class:'two'},cur(m.photo_avant),cur(m.photo_arriere)),
-      h('div',{class:'acts'},h('button',{class:'btn p',onclick:()=>go('avant')},'Mettre en avant'),h('button',{class:'btn p',onclick:()=>go('arriere')},'Mettre en arrière'),h('button',{class:'btn',onclick:()=>openAttach(x)},'Retour')));
+      dbl?h('div',{class:'acts'},h('button',{class:'btn p',onclick:()=>{$('#dlg').close();addCopy(m,[x,comp].filter(Boolean))}},`Ajouter un exemplaire (×${(m.quantite||1)+1})`),h('button',{class:'btn',onclick:()=>openAttach(x,comp,dbl)},'Retour'))
+      :h('div',{class:'acts'},h('button',{class:'btn p',onclick:()=>go('avant')},'Mettre en avant'),h('button',{class:'btn p',onclick:()=>go('arriere')},'Mettre en arrière'),h('button',{class:'btn',onclick:()=>openAttach(x,comp,dbl)},'Retour')));
   };
   q.oninput=draw;draw();
-  $('#dlg').replaceChildren(h('h3',{},'Rattacher à une capsule'),h('div',{class:'form'},q,list,h('div',{class:'acts'},h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
+  $('#dlg').replaceChildren(h('h3',{},dbl?'Double de quelle capsule ?':'Rattacher à une capsule'),h('div',{class:'form'},q,list,h('div',{class:'acts'},h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
   if(!$('#dlg').open)$('#dlg').showModal();
 }
 
+/* ---------- Import massif : une photo, plusieurs capsules ---------- */
+function openMass(){
+  let bmp=null,base=null,boxes=[],off=new Set(),busy=false;
+  const lab=(t,e)=>h('label',{class:'f'},t,e);
+  const st=h('p',{class:'sub'},'Choisis une photo de plusieurs capsules posées côte à côte, vues de dessus, sur un fond uni si possible.');
+  const cv=h('canvas',{style:'width:100%;border-radius:6px;background:var(--ln);touch-action:manipulation'});
+  const mode=h('select',{},h('option',{value:'auto'},'Détection automatique'),h('option',{value:'grille'},'Grille (lignes × colonnes)'));
+  const sens=h('input',{type:'range',min:10,max:120,value:40}),size=h('input',{type:'range',min:80,max:130,value:105});
+  const rows=h('input',{type:'number',min:1,max:30,value:5,inputmode:'numeric'}),cols=h('input',{type:'number',min:1,max:30,value:5,inputmode:'numeric'}),mar=h('input',{type:'range',min:0,max:20,value:2});
+  const autoBox=h('div',{class:'form'},lab('Sensibilité (monte si des capsules sont oubliées, baisse si le fond est détecté)',sens)),gridBox=h('div',{class:'form',hidden:''},h('div',{class:'row2'},lab('Lignes',rows),lab('Colonnes',cols)),lab('Marge extérieure à ignorer',mar));
+  const go=h('button',{class:'btn p',disabled:'',onclick:send},'Envoyer dans « À trier »');
+  const inp=h('input',{type:'file',accept:'image/*',onchange:async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      bmp=await createImageBitmap(f);const r=Math.min(1,640/Math.max(bmp.width,bmp.height));
+      cv.width=Math.round(bmp.width*r);cv.height=Math.round(bmp.height*r);
+      const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,cv.width,cv.height);
+      base=g.getImageData(0,0,cv.width,cv.height);compute();
+    }catch{st.textContent='Photo illisible, essaie-en une autre.'}
+  }});
+  function compute(){
+    if(!base)return;
+    off=new Set();
+    const raw=mode.value==='auto'?detectCapsules(base,+sens.value):gridBoxes(base.width,base.height,+rows.value,+cols.value,+mar.value/100);
+    boxes=raw.map(b=>({cx:b.cx,cy:b.cy,s:b.s*size.value/100}));draw();
+  }
+  function draw(){
+    const g=cv.getContext('2d');g.putImageData(base,0,0);g.lineWidth=Math.max(2,cv.width/300);g.font=`${Math.max(12,cv.width/30)}px sans-serif`;
+    boxes.forEach((b,i)=>{const x=off.has(i);g.strokeStyle=x?'#d9534f':'#2fbf71';g.setLineDash(x?[6,4]:[]);g.strokeRect(b.cx-b.s/2,b.cy-b.s/2,b.s,b.s);g.fillStyle=x?'#d9534f':'#2fbf71';g.fillText(i+1,b.cx-b.s/2+4,b.cy-b.s/2+Math.max(14,cv.width/28))});
+    const n=boxes.length-off.size;
+    st.textContent=boxes.length?`${n} capsule${n>1?'s':''} sur ${boxes.length} repérée${boxes.length>1?'s':''}. Touche un cadre pour l’exclure ou le remettre.`:'Aucune capsule repérée : ajuste la sensibilité ou passe en mode grille.';
+    go.disabled=busy||n<1;go.textContent=n>0?`Envoyer ${n} capsule${n>1?'s':''} dans « À trier »`:'Envoyer dans « À trier »';
+  }
+  cv.onclick=e=>{
+    if(!boxes.length)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+    let best=-1,bd=1e9;boxes.forEach((b,i)=>{const d=Math.hypot(b.cx-x,b.cy-y);if(d<b.s*0.7&&d<bd){bd=d;best=i}});
+    if(best>=0){off.has(best)?off.delete(best):off.add(best);draw()}
+  };
+  for(const el of[mode,sens,size,rows,cols,mar])el.addEventListener('input',()=>{autoBox.hidden=mode.value!=='auto';gridBox.hidden=mode.value==='auto';compute()});
+  async function send(){
+    busy=true;go.disabled=true;const keep=boxes.filter((_,i)=>!off.has(i)),k=bmp.width/cv.width,batch=Date.now().toString(36);
+    let done=0,fail=0,err='';
+    for(const[i,b]of keep.entries()){
+      try{
+        let sd=Math.round(b.s*k);sd=Math.min(sd,bmp.width,bmp.height);
+        const x=Math.max(0,Math.min(Math.round(b.cx*k-sd/2),bmp.width-sd)),y=Math.max(0,Math.min(Math.round(b.cy*k-sd/2),bmp.height-sd)),o=Math.min(900,sd);
+        const c=document.createElement('canvas');c.width=c.height=o;c.getContext('2d').drawImage(bmp,x,y,sd,sd,0,0,o,o);
+        const bl=await new Promise((ok,ko)=>c.toBlob(v=>v?ok(v):ko(new Error('image')),'image/jpeg',.85));
+        const hs=await hashBlob(bl).catch(()=>null),p=`libres/${crypto.randomUUID()}.jpg`;
+        const up=await sb.storage.from('photos').upload(p,bl,{contentType:'image/jpeg'});if(up.error)throw up.error;
+        const{data,error}=await sb.from('photos_libres').insert({chemin:p,nom_fichier:`lot-${batch}-${String(i+1).padStart(2,'0')}.jpg`,cote:'avant',hash:hs}).select().single();
+        if(error){sb.storage.from('photos').remove([p]);throw error}libres.push(data);
+      }catch(e){fail++;err=err||(e&&e.message)||String(e)}
+      done++;st.textContent=`Envoi ${done}/${keep.length}`+(fail?` · ${fail} échecs (${err})`:'');
+    }
+    busy=false;renderTri();
+    if(!fail){$('#dlg').close();toast(`${done} capsules ajoutées à « À trier ».`)}else{st.textContent=`${done-fail} envoyées, ${fail} échecs : ${err}`;go.disabled=false}
+  }
+  $('#dlg').replaceChildren(h('h3',{},'Photo de plusieurs capsules'),h('div',{class:'form'},inp,st,cv,lab('Méthode',mode),autoBox,gridBox,lab('Taille des cadres',size),
+    h('div',{class:'acts'},go,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
 /* ---------- Outils : import, sauvegarde ---------- */
 $('#tools').onclick=()=>{
   if(!authed)return showLogin(true);
   const b=(t,fnc,c='btn')=>h('button',{class:c,onclick:fnc},t);
-  const rs=h('input',{type:'file',accept:'.json,application/json',hidden:'',onchange:e=>restore(e.target.files[0])});
+  const rs=h('input',{type:'file',accept:'.json,.zip,application/json,application/zip',hidden:'',onchange:e=>restore(e.target.files[0])});
   $('#dlg').replaceChildren(h('h3',{},'Outils'),h('div',{class:'form'},
     b('Importer depuis le Sheet (ordinateur)',openImport),b('Chercher les doubles (par image)',openDoubles),
     b('Sauvegarder (fichier JSON)',()=>dl('muselets-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,familles:fam,muselets:mus},null,1),'application/json')),
-    b('Exporter en tableau (CSV)',exportCSV),b('Restaurer une sauvegarde JSON',()=>rs.click()),rs,
+    b('Sauvegarde complète avec photos (ordinateur)',fullBackup),b('Exporter en tableau (CSV)',exportCSV),b('Restaurer une sauvegarde (JSON ou ZIP)',()=>rs.click()),rs,
     b('Se déconnecter',async()=>{await sb.auth.signOut();$('#dlg').close();enter(false)},'btn d'),b('Fermer',()=>$('#dlg').close())));
   $('#dlg').showModal();
 };
 function dl(name,text,type){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove()}
-function exportCSV(){
+function csvText(){
   const c=v=>{v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const head=['Type','Marque / Série','Famille complète','Couleur','N°','Prix','Exemplaires','Classeur','Rangée','Cuvée','Date acquisition','Lieu','Description','Notes','Photo avant','Photo arrière'];
   const rows=mus.slice().sort(SORT.fam).map(m=>{const f=famBy.get(m.famille_id)||{};return[f.type,f.nom,f.complete?'VRAI':'FAUX',m.couleur,m.numero,m.prix,m.quantite,m.classeur,m.rangee?'VRAI':'FAUX',m.cuvee,m.date_acquisition,m.lieu,m.description,m.notes,pic(m.photo_avant),pic(m.photo_arriere)]});
-  dl('muselets-'+new Date().toISOString().slice(0,10)+'.csv','\uFEFF'+[head,...rows].map(r=>r.map(c).join(',')).join('\n'),'text/csv');
+  return '\uFEFF'+[head,...rows].map(r=>r.map(c).join(',')).join('\n');
+}
+function exportCSV(){dl('muselets-'+new Date().toISOString().slice(0,10)+'.csv',csvText(),'text/csv')}
+const loadLib=(src,glob)=>new Promise((ok,ko)=>{if(window[glob])return ok();const el=h('script',{src});el.onload=ok;el.onerror=()=>ko(new Error('bibliothèque non chargée (connexion internet ?)'));document.head.append(el)});
+const JSZIP='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+async function fullBackup(){
+  const st=h('p',{class:'sub'},'Préparation…');
+  $('#dlg').replaceChildren(h('h3',{},'Sauvegarde complète'),h('p',{class:'sub'},'À faire sur ordinateur : le fichier contient toutes les photos (plusieurs centaines de Mo). Garde cette page ouverte jusqu’à la fin.'),st);
+  if(!$('#dlg').open)$('#dlg').showModal();
+  try{
+    await loadLib(JSZIP,'JSZip');
+    const z=new window.JSZip(),date=new Date().toISOString().slice(0,10);
+    const paths=[...new Set([...mus.flatMap(m=>[m.photo_avant,m.photo_arriere]),...libres.map(l=>l.chemin)].filter(Boolean))];
+    z.file('donnees.json',JSON.stringify({version:2,date,familles:fam,muselets:mus,photos_libres:libres},null,1));
+    z.file('muselets.csv',csvText());
+    let done=0;const fail=[],q=[...paths];
+    await Promise.all(Array.from({length:4},async()=>{for(let p;p=q.shift();){
+      try{z.file('photos/'+p,await dlBlob(p),{binary:true})}catch{fail.push(p)}
+      done++;if(done%10===0||done===paths.length)st.textContent=`Photos ${done}/${paths.length}`+(fail.length?` · ${fail.length} échecs`:'');}}));
+    st.textContent='Création du fichier…';
+    const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{st.textContent=`Création du fichier… ${Math.round(m.percent)} %`});
+    dl('muselets-sauvegarde-'+date+'.zip',blob,'application/zip');
+    st.textContent=`Terminé : ${paths.length-fail.length} photos sauvegardées`+(fail.length?`, ${fail.length} échecs. Relance la sauvegarde.`:'. Garde ce fichier sur ton ordinateur ou ton cloud.');
+  }catch(e){st.textContent='Échec : '+(e.message||e)}
+}
+async function restoreZip(file){
+  const st=h('p',{class:'sub'},'Lecture du fichier…');
+  $('#dlg').replaceChildren(h('h3',{},'Restauration'),st);if(!$('#dlg').open)$('#dlg').showModal();
+  try{
+    await loadLib(JSZIP,'JSZip');
+    const z=await window.JSZip.loadAsync(file),j=JSON.parse(await z.file('donnees.json').async('string'));
+    const names=Object.keys(z.files).filter(n=>n.startsWith('photos/')&&!z.files[n].dir),q=[...names];let done=0,fail=0;
+    await Promise.all(Array.from({length:3},async()=>{for(let n;n=q.shift();){
+      try{const{error}=await sb.storage.from('photos').upload(n.slice(7),await z.file(n).async('blob'),{contentType:'image/jpeg'});if(error&&!/exist|duplicate/i.test(error.message||''))throw error}catch{fail++}
+      done++;if(done%10===0||done===names.length)st.textContent=`Photos ${done}/${names.length}`+(fail?` · ${fail} échecs`:'');}}));
+    st.textContent='Restauration des données…';
+    for(const[t,a]of[['familles',j.familles||[]],['muselets',j.muselets||[]],['photos_libres',j.photos_libres||[]]])
+      for(let i=0;i<a.length;i+=200){const{error}=await sb.from(t).upsert(a.slice(i,i+200));if(error){if(t==='photos_libres')break;throw error}}
+    await enter(true);
+    st.textContent=`Restauration terminée : ${names.length-fail} photos.`+(fail?` ${fail} échecs : relance la restauration.`:'');
+  }catch(e){st.textContent='Restauration impossible : '+(e.message||e)}
 }
 async function restore(file){
   if(!file)return;
+  if(/\.zip$/i.test(file.name))return restoreZip(file);
   try{const j=JSON.parse(await file.text());
     for(const[t,a]of[['familles',j.familles||[]],['muselets',j.muselets||[]]])for(let i=0;i<a.length;i+=200){const{error}=await sb.from(t).upsert(a.slice(i,i+200));if(error)throw error}
     $('#dlg').close();await enter(true);toast('Sauvegarde restaurée.')}
