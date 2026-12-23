@@ -48,6 +48,20 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mu)}
 .seg{display:flex;margin-bottom:10px;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
 .seg button{flex:1;padding:10px;border:0;background:var(--sf);font-weight:600;color:var(--mu)}
 .seg button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.kpi{padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--sf)}.kpi b{display:block;font:600 22px Fraunces,Georgia,serif}
+.bars{display:grid;gap:5px;margin-bottom:14px}.brow{display:grid;grid-template-columns:120px 1fr 56px;gap:8px;align-items:center;font-size:13px}.brow .bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt{height:10px;background:var(--ln);border-radius:5px;overflow:hidden}.bt i{display:block;height:100%;background:var(--ac)}.bn{text-align:right;color:var(--mu)}
+h4.st{font:600 16px Fraunces,Georgia,serif;margin:14px 0 6px}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:420px;margin:0 auto 10px}
+.cslot{position:relative;aspect-ratio:1;border:1px dashed var(--ln);border-radius:50%;background:var(--sf);overflow:hidden;display:grid;place-items:center;cursor:pointer}
+.cslot.full{border-style:solid}.cslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cslot .ph{color:var(--mu)}
+.cslot .sn{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font:10px sans-serif;color:var(--mu);font-style:normal;background:var(--sf);padding:0 3px;border-radius:6px;opacity:.85}
+.cslot .qty{top:1px;right:1px;font-size:10px;padding:0 4px}.cslot.hand{outline:3px solid var(--foil);outline-offset:1px}
+.tray{display:flex;flex-wrap:wrap;gap:6px}.tray .cslot{width:48px;flex:none}
+.card.sel{outline:3px solid var(--ac);outline-offset:-3px}
+#selbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--sf);border-top:1px solid var(--ln);z-index:6}
+.dt{display:inline-block;width:14px;height:14px;box-sizing:content-box;border-radius:50%;border:2px solid var(--sf);margin-left:-5px}
+.sw{position:absolute;right:6px;bottom:30px;display:flex;padding-left:5px}.sw2{display:inline-flex;padding-left:5px}
 .gt{border:0;background:none;padding:0;font:600 17px Fraunces,Georgia,serif;text-align:left}
 .okb{font-style:normal;font-size:12px;padding:1px 8px;border-radius:9px;background:var(--ac);color:var(--on)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -85,29 +99,38 @@ pre{max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap}
 <div id="app" hidden>
  <header><div><h1>Mes muselets</h1><div class="sub" id="count">Chargement…</div></div><button class="btn" id="tools">Outils</button></header>
  <section id="v-col">
+  <div class="acts" id="selrow" style="margin-bottom:10px" hidden><button class="btn" id="selbtn">Sélectionner des capsules</button></div>
   <div class="seg" role="group" aria-label="Affichage"><button id="v-grp" aria-pressed="true">Par famille</button><button id="v-flat" aria-pressed="false">Liste simple</button></div>
   <div class="bar">
    <input class="w" type="search" id="q" placeholder="Rechercher une famille, un n°, un texte…" aria-label="Rechercher">
    <select id="f-type" aria-label="Type"><option value="">Tous les types</option><option>Générique</option><option>Marque</option><option>Série</option></select>
    <select id="f-binder" aria-label="Classeur"></select>
    <select id="f-rang" aria-label="Rangement"><option value="">Rangées ou non</option><option value="1">Rangées</option><option value="0">Non rangées</option></select>
+   <select id="f-cc" aria-label="Couleur du centre"></select><select id="f-cb" aria-label="Couleur du bord"></select>
    <select id="f-sort" aria-label="Tri"><option value="fam">Famille A → Z</option><option value="recent">Plus récentes</option><option value="binder">Classeur</option><option value="prix">Prix décroissant</option></select>
    <div class="w" id="chips"></div>
   </div>
   <div class="grid" id="grid"></div>
  </section>
  <section id="v-fam" hidden>
-  <div class="bar">
-   <input type="search" id="fq" placeholder="Rechercher une famille…" aria-label="Rechercher une famille">
-   <select id="fc" aria-label="Complétude"><option value="">Toutes</option><option value="0">Incomplètes</option><option value="1">Complètes</option></select>
+  <div class="seg"><button id="sg-fam" aria-pressed="true">Familles</button><button id="sg-todo" aria-pressed="false">À compléter</button><button id="sg-stats" aria-pressed="false">Statistiques</button></div>
+  <div id="s-fam">
+   <div class="bar">
+    <input type="search" id="fq" placeholder="Rechercher une famille…" aria-label="Rechercher une famille">
+    <select id="fc" aria-label="Complétude"><option value="">Toutes</option><option value="0">Incomplètes</option><option value="1">Complètes</option></select>
+   </div>
+   <div id="flist"></div>
   </div>
-  <div id="flist"></div>
+  <div id="s-todo" hidden></div>
+  <div id="s-stats" hidden></div>
  </section>
+ <section id="v-cls" hidden><div id="cls"></div></section>
  <section id="v-tri" hidden><div id="tri"></div></section>
  <section id="v-add" hidden></section>
 </div>
 </main>
-<nav hidden><button id="t-col" aria-current="true">Collection</button><button id="t-fam" aria-current="false">Familles</button><button id="t-tri" aria-current="false">À trier</button><button id="t-add" aria-current="false">Ajouter</button></nav>
+<nav hidden><button id="t-col" aria-current="true">Collection</button><button id="t-fam" aria-current="false">Suivi</button><button id="t-cls" aria-current="false">Classeurs</button><button id="t-tri" aria-current="false">À trier</button><button id="t-add" aria-current="false">Ajouter</button></nav>
+<div id="selbar" hidden><span id="selcount" class="sub"></span><button class="btn p" id="sel-cls">Mettre dans un classeur</button><button class="btn" id="sel-all">Tout</button><button class="btn" id="sel-off">Annuler</button></div>
 <dialog id="dlg"></dialog>
 <div id="toast" hidden></div>
 <datalist id="dl-fam"></datalist><datalist id="dl-color"></datalist><datalist id="dl-binder"></datalist>
@@ -263,6 +286,68 @@ function gridBoxes(W,H,rows,cols,margin){
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push({cx:mx+cw*(c+.5),cy:my+ch*(r+.5),s});
   return out;
 }
+function colorName(r,g,b){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,s=mx?(mx-mn)/mx:0;let hh=0;
+  if(mx!==mn){const d=mx-mn;hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60;if(hh<0)hh+=360}
+  if(v<0.2)return 'noir';
+  if(s<0.14)return v>0.88?'blanc':v>0.55?'argent':v>0.3?'gris':'noir';
+  if(hh<12||hh>=345){if(s<0.5&&v>0.75)return 'rose';return v<0.5?'bordeaux':'rouge'}
+  if(hh<38)return v<0.58?'marron':(s<0.3&&v>0.75?'crème':'orange');
+  if(hh<52){if(s<0.3&&v>0.75)return 'crème';if(v<0.5)return 'marron';return hh<50||v<0.85?'or':'jaune'}
+  if(hh<68)return s<0.45||v<0.7?'or':'jaune';
+  if(hh<165)return 'vert';
+  if(hh<255)return 'bleu';
+  if(hh<300)return 'violet';
+  return v<0.45?'bordeaux':'rose';
+}
+function capsuleColors(img,box){
+  const W=img.width,H=img.height,d=img.data;let cx=W/2,cy=H/2,R=Math.min(W,H)*0.46;
+  if(box){cx=box.cx;cy=box.cy;R=box.s/2}
+  const hc={},he={};
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){
+    const r=Math.hypot(x-cx,y-cy)/R;
+    if(r<=0.4||(r>=0.8&&r<=0.97)){const i=(y*W+x)*4,n=colorName(d[i],d[i+1],d[i+2]),t=r<=0.4?hc:he;t[n]=(t[n]||0)+1}
+  }
+  const top=t=>{const e=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:null};
+  return{centre:top(hc),bord:top(he)};
+}
+function borderBg(img){
+  const W=img.width,H=img.height,d=img.data,b=Math.max(1,Math.round(Math.min(W,H)*0.03)),idx=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<b||y<b||x>=W-b||y>=H-b)idx.push((y*W+x)*4);
+  return[0,1,2].map(c=>median(idx.map(i=>d[i+c])));
+}
+function outsideIsBg(img,box,bg){
+  const R=box.s/2;let n=0,good=0;
+  for(const k of[1.08,1.14])for(let a=0;a<24;a++){
+    const x=Math.round(box.cx+Math.cos(a/24*2*Math.PI)*R*k),y=Math.round(box.cy+Math.sin(a/24*2*Math.PI)*R*k);
+    if(x<0||y<0||x>=img.width||y>=img.height)continue;
+    const i=(y*img.width+x)*4;n++;
+    if(Math.max(Math.abs(img.data[i]-bg[0]),Math.abs(img.data[i+1]-bg[1]),Math.abs(img.data[i+2]-bg[2]))<=14)good++;
+  }
+  return n<6||good>=0.8*n;
+}
+function pickCapsule(img){
+  const m=Math.min(img.width,img.height),bg=borderBg(img);
+  for(const T of[40,28,18,12]){
+    const bx=detectCapsules(img,T).filter(b=>b.s>=m*0.45&&b.s<=Math.max(img.width,img.height)*1.05);
+    bx.sort((a,b)=>Math.hypot(a.cx-img.width/2,a.cy-img.height/2)-Math.hypot(b.cx-img.width/2,b.cy-img.height/2));
+    if(bx[0]&&outsideIsBg(img,bx[0],bg))return bx[0];
+  }
+  return null;
+}
+function nextSlots(taken,n,per){
+  const out=[];let p=1,s=1;
+  while(out.length<n){if(!taken.has(p+'-'+s)){out.push({page:p,slot:s});taken.add(p+'-'+s)}s++;if(s>per){s=1;p++}}
+  return out;
+}
+function movePlan(list,id,cl,pg,sl){
+  const a=list.find(x=>x.id===id);if(!a)return[];
+  const b=list.find(x=>x.classeur===cl&&x.page===pg&&x.slot===sl&&x.id!==id),plan=[];
+  if(b){const had=a.classeur===cl&&a.page&&a.slot?{page:a.page,slot:a.slot}:null;
+    plan.push({id:a.id,patch:{page:null,slot:null}},{id:b.id,patch:had||{page:null,slot:null},unplaced:!had})}
+  plan.push({id:a.id,patch:{classeur:cl,page:pg,slot:sl,rangee:true}});
+  return plan;
+}
 /*ENDPURE*/
 
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -271,8 +356,8 @@ const COLORS=['or','argent','rose','rouge','bleu','vert','noir','blanc','violet'
 const TYPES=['Générique','Marque','Série'];
 const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'}),numCmp=coll.compare;
 const euro=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-let sb,fam=[],mus=[],libres=[],famBy=new Map(),edit=null,pics={},pend={},last={},F={},P={},tt,triIdx=0,recentFams=[],binderTouched=false,ocrSug=[],ocrW=null,triBar=null,authed=false,collapsed=new Set(),triTried=new Set();
-const flt={q:'',type:'',binder:'',rang:'',fam:'',sort:'fam',view:store.get('view')==='plat'?'plat':'fam'};
+let sb,fam=[],mus=[],libres=[],famBy=new Map(),edit=null,pics={},pend={},last={},F={},P={},tt,triIdx=0,recentFams=[],binderTouched=false,ocrSug=[],ocrW=null,triBar=null,authed=false,collapsed=new Set(),triTried=new Set(),selMode=false,sel=new Set(),visible=[],suivi='fam',todoKey='photo',clsName='',clsPage=1,hand=null,dragId=null;
+const flt={q:'',type:'',binder:'',rang:'',fam:'',sort:'fam',view:store.get('view')==='plat'?'plat':'fam',cc:'',cb:''};
 const recent=()=>recentFams.map(i=>famBy.get(i)).filter(Boolean);
 const mode=a=>{const c={};let b=null,n=0;for(const v of a){c[v]=(c[v]||0)+1;if(c[v]>n){n=c[v];b=v}}return b};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)};
@@ -300,7 +385,7 @@ $('#login-form').onsubmit=async e=>{
 async function enter(auth){
   authed=!!auth;
   $('#login').hidden=true;$('#app').hidden=false;$('nav').hidden=false;$('#count').textContent='Chargement…';
-  $('#tools').textContent=authed?'Outils':'Se connecter';$('#t-tri').hidden=!authed;$('#t-add').hidden=!authed;
+  $('#tools').textContent=authed?'Outils':'Se connecter';$('#selrow').hidden=!authed;if(!authed&&selMode)setSel(false);$('#t-tri').hidden=!authed;$('#t-add').hidden=!authed;
   if(!authed)setTab('col');
   try{[fam,mus,libres]=await Promise.all([fetchAll('familles'),fetchAll('muselets'),authed?fetchAll('photos_libres').catch(()=>[]):[]]);reindex();render()}
   catch(e){$('#count').textContent='Erreur de chargement';toast(authed?(e.message||'Erreur de chargement.'):'Lecture sans connexion impossible : as-tu lancé le SQL de lecture libre ?')}
@@ -308,12 +393,14 @@ async function enter(auth){
 
 /* ---------- Onglets ---------- */
 function setTab(n){
-  for(const k of['col','fam','tri','add']){$('#v-'+k).hidden=k!==n;$('#t-'+k).setAttribute('aria-current',k===n)}
+  for(const k of['col','fam','cls','tri','add']){$('#v-'+k).hidden=k!==n;$('#t-'+k).setAttribute('aria-current',k===n)}
   window.scrollTo(0,0);
+  if(n==='fam')renderSuivi();if(n==='cls')renderClasseurs();
 }
 $('#t-col').onclick=()=>{if(edit)cancelEdit();setTab('col')};
 $('#t-fam').onclick=()=>{if(edit)cancelEdit();setTab('fam')};
 $('#t-tri').onclick=()=>{if(edit)cancelEdit();setTab('tri')};
+$('#t-cls').onclick=()=>{if(edit)cancelEdit();setTab('cls')};
 $('#t-add').onclick=()=>{if(edit)cancelEdit();setTab('add')};
 
 /* ---------- Formulaire ---------- */
@@ -344,6 +431,8 @@ function buildForm(){
     F.chips=h('div',{class:'chips'}),F.fstat=h('div',{class:'sub'}),
     h('label',{class:'f'},'Type (pour une nouvelle famille)',F.type),F.dup,
     h('div',{class:'row2'},field('couleur','Couleur','text',{list:'dl-color',oninput:famCheck}),field('numero','N° (catalogue)','text',{oninput:famCheck})),
+    h('div',{class:'row2'},field('couleur_centre','Couleur du centre','text',{list:'dl-color'}),field('couleur_bord','Couleur du bord','text',{list:'dl-color'})),
+    h('div',{class:'row2'},field('page','Page du classeur','number',{min:'1',step:'1',inputmode:'numeric'}),field('slot','Emplacement (1 à 42)','number',{min:'1',max:'42',step:'1',inputmode:'numeric'})),
     h('div',{class:'row2'},field('prix','Prix (€)','number',{step:'0.01',min:'0',inputmode:'decimal'}),field('quantite','Exemplaires','number',{min:'1',step:'1',inputmode:'numeric'})),
     h('div',{class:'row2'},field('classeur','Classeur','text',{list:'dl-binder',oninput:()=>{binderTouched=true}}),h('label',{class:'chk'},F.rangee,'Rangée dans le classeur')),
     field('cuvee','Cuvée / millésime','text'),
@@ -354,7 +443,7 @@ function buildForm(){
   fill(null);
 }
 function fill(x){
-  for(const k of['nom','couleur','numero','prix','classeur','cuvee','date_acquisition','lieu','description','notes'])F[k].value=x?(k==='nom'?(famBy.get(x.famille_id)||{}).nom||'':x[k]??''):(last[k]||'');
+  for(const k of['nom','couleur','couleur_centre','couleur_bord','numero','page','slot','prix','classeur','cuvee','date_acquisition','lieu','description','notes'])F[k].value=x?(k==='nom'?(famBy.get(x.famille_id)||{}).nom||'':x[k]??''):(last[k]||'');
   F.type.value=x?(famBy.get(x.famille_id)||{}).type||'Marque':(last.type||'Marque');F.type.disabled=false;
   F.quantite.value=x?x.quantite||1:1;F.rangee.checked=x?!!x.rangee:!!last.rangee;
   pics={};pend={};showPic('front',x&&x.photo_avant?pic(x.photo_avant):null);showPic('back',x&&x.photo_arriere?pic(x.photo_arriere):null);
@@ -386,12 +475,13 @@ async function save(){
     let f=fam.find(x=>norm(x.nom)===norm(nom)&&x.type===type)||fam.find(x=>norm(x.nom)===norm(nom));
     if(!f){const{data,error}=await sb.from('familles').insert({type,nom}).select().single();if(error)throw error;f=data;fam.push(f);reindex()}
     const old=edit?mus.find(x=>x.id===edit):null,id=old?old.id:crypto.randomUUID(),v=k=>F[k].value.trim()||null;
-    const d={famille_id:f.id,couleur:v('couleur'),numero:v('numero'),prix:F.prix.value===''?null:+F.prix.value,quantite:Math.max(1,Math.round(+F.quantite.value)||1),classeur:v('classeur'),rangee:F.rangee.checked,cuvee:v('cuvee'),date_acquisition:F.date_acquisition.value||null,lieu:v('lieu'),description:v('description'),notes:v('notes')};
+    const d={famille_id:f.id,couleur:v('couleur'),couleur_centre:v('couleur_centre'),couleur_bord:v('couleur_bord'),page:F.page.value===''?null:Math.round(+F.page.value),slot:F.slot.value===''?null:Math.round(+F.slot.value),numero:v('numero'),prix:F.prix.value===''?null:+F.prix.value,quantite:Math.max(1,Math.round(+F.quantite.value)||1),classeur:v('classeur'),rangee:F.rangee.checked,cuvee:v('cuvee'),date_acquisition:F.date_acquisition.value||null,lieu:v('lieu'),description:v('description'),notes:v('notes')};
     for(const[s,col,l]of[['front','photo_avant','a'],['back','photo_arriere','b']]){
       if(!pics[s]){if(pend[s])d[col]=pend[s].chemin;continue}
       const p=`${id}-${l}-${Date.now().toString(36)}.jpg`,{error}=await sb.storage.from('photos').upload(p,pics[s],{contentType:'image/jpeg'});
       if(error)throw error;d[col]=p;if(old&&old[col])sb.storage.from('photos').remove([old[col]]);
     }
+    if(!d.couleur_centre||!d.couleur_bord){const bl=pics.front||(pend.front?await dlBlob(pend.front.chemin).catch(()=>null):null);if(bl){const c=await analyseColors(bl).catch(()=>null);if(c){d.couleur_centre=d.couleur_centre||c.centre||null;d.couleur_bord=d.couleur_bord||c.bord||null}}}
     if(pics.front)d.hash=await hashBlob(pics.front).catch(()=>null);else if(pend.front)d.hash=pend.front.hash||null;
     const{data,error}=await(old?sb.from('muselets').update(d).eq('id',id):sb.from('muselets').insert({id,...d})).select().single();
     if(error)throw error;put(mus,data);
@@ -400,7 +490,7 @@ async function save(){
     last={type:f.type,classeur:d.classeur||'',lieu:d.lieu||'',date_acquisition:d.date_acquisition||'',rangee:d.rangee};
     const was=!!old,fromTri=used.length>0;recentFams=[f.id,...recentFams.filter(i=>i!==f.id)].slice(0,8);store.set('rf',JSON.stringify(recentFams));
     edit=null;fill(null);render();toast('Enregistré.');if(fromTri)setTab('tri');else if(was)setTab('col');
-  }catch(e){toast('Échec de l’enregistrement : '+(e.message||e))}
+  }catch(e){toast('Échec de l’enregistrement : '+(e&&e.code==='23505'?'cet emplacement de classeur est déjà occupé.':(e.message||e)))}
   F.save.disabled=false;F.save.textContent='Enregistrer';
 }
 function cancelEdit(){edit=null;fill(null)}
@@ -415,20 +505,24 @@ const SORT={
   prix:(a,b)=>(b.prix==null?-1:b.prix)-(a.prix==null?-1:a.prix),
   binder:(a,b)=>numCmp(a.classeur||'\uffff',b.classeur||'\uffff')||SORT.fam(a,b)};
 function card(m,short){
-  return h('button',{class:'card',onclick:()=>openDetail(m.id),'aria-label':fn(m)},
+  return h('button',{class:'card'+(selMode&&sel.has(m.id)?' sel':''),onclick:e=>{if(selMode){sel.has(m.id)?sel.delete(m.id):sel.add(m.id);e.currentTarget.classList.toggle('sel');updSel()}else openDetail(m.id)},'aria-label':fn(m)},
     m.photo_avant?h('img',{src:pic(m.photo_avant),loading:'lazy',alt:''}):h('div',{class:'noimg'},'Pas de photo'),
     h('span',{class:'cap'},short?(m.couleur||(m.numero?'N° '+m.numero:'—')):fn(m)+(m.couleur?' · '+m.couleur:'')),
-    m.quantite>1&&h('i',{class:'qty'},'×'+m.quantite),!m.rangee&&h('i',{class:'unr',title:'Non rangée'}));
+    m.quantite>1&&h('i',{class:'qty'},'×'+m.quantite),!m.rangee&&h('i',{class:'unr',title:'Non rangée'}),
+    (m.couleur_centre||m.couleur_bord)?h('span',{class:'sw'},m.couleur_bord?dot(m.couleur_bord):null,m.couleur_centre?dot(m.couleur_centre):null):null);
 }
 function render(){
   const bi=[...new Set(mus.map(m=>m.classeur).filter(Boolean))].sort(numCmp);
   flt.binder=opts('#f-binder','Tous les classeurs',bi,flt.binder);
+  flt.cc=opts('#f-cc','Centre : toutes',[...new Set(mus.map(m=>m.couleur_centre).filter(Boolean))].sort(numCmp),flt.cc);
+  flt.cb=opts('#f-cb','Bord : toutes',[...new Set(mus.map(m=>m.couleur_bord).filter(Boolean))].sort(numCmp),flt.cb);
   $('#dl-binder').replaceChildren(...bi.map(v=>h('option',{value:v})));
   $('#dl-fam').replaceChildren(...[...new Set(fam.map(f=>f.nom))].sort(numCmp).map(v=>h('option',{value:v})));
   $('#dl-color').replaceChildren(...[...new Set([...COLORS,...mus.map(m=>norm(m.couleur)).filter(Boolean)])].map(v=>h('option',{value:v})));
   const q=norm(flt.q);
   const l=mus.filter(m=>{const f=famBy.get(m.famille_id)||{};
-    return(!q||norm([f.nom,m.couleur,m.numero,m.classeur,m.description,m.notes,m.cuvee,m.lieu].join(' ')).includes(q))&&(!flt.type||f.type===flt.type)&&(!flt.binder||m.classeur===flt.binder)&&(!flt.rang||(flt.rang==='1')===!!m.rangee)&&(!flt.fam||m.famille_id===flt.fam)}).sort(flt.view==='plat'?SORT[flt.sort]:SORT.fam);
+    return(!q||norm([f.nom,m.couleur,m.numero,m.classeur,m.description,m.notes,m.cuvee,m.lieu].join(' ')).includes(q))&&(!flt.type||f.type===flt.type)&&(!flt.binder||m.classeur===flt.binder)&&(!flt.rang||(flt.rang==='1')===!!m.rangee)&&(!flt.fam||m.famille_id===flt.fam)&&(!flt.cc||m.couleur_centre===flt.cc)&&(!flt.cb||m.couleur_bord===flt.cb)}).sort(flt.view==='plat'?SORT[flt.sort]:SORT.fam);
+  visible=l;
   const tot=mus.reduce((n,m)=>n+(m.quantite||1),0);
   $('#count').textContent=mus.length?`${mus.length} capsules · ${tot} exemplaires · ${fam.length} familles`+(l.length!==mus.length?` · ${l.length} affichées`:''):'Collection vide';
   $('#chips').replaceChildren(...(flt.fam&&famBy.get(flt.fam)?[h('button',{class:'chip',onclick:()=>{flt.fam='';render()}},'Famille : '+famBy.get(flt.fam).nom+' ✕')]:[]));
@@ -447,21 +541,21 @@ function render(){
       kids.push(h('div',{class:'ghead'+(f.complete?' done':f.total_attendu?' part':'')},
         h('button',{class:'gt',onclick:()=>{open?collapsed.add(f.id):collapsed.delete(f.id);render()}},(open?'▾ ':'▸ ')+f.nom),
         h('span',{class:'sub'},`${f.type} · ${items.length}${items.length!==total?' / '+total:''} capsule${total>1?'s':''}${prog}`),
-        f.complete?h('i',{class:'okb'},'Complète'):null,
+        h('span',{class:'sw2'},[...new Set(items.map(m=>norm(m.couleur_centre)).filter(Boolean))].slice(0,12).map(n=>dot(n))),f.complete?h('i',{class:'okb'},'Complète'):null,
         h('button',{class:'chip',onclick:()=>{flt.fam=f.id;render()}},'Seule')));
       if(open)kids.push(h('div',{class:'ggrid'},items.map(m=>card(m,true))));
     }
     G.replaceChildren(...kids);
   }
-  renderFam();renderTri();
+  renderSuivi();renderClasseurs();renderTri();
 }
 $('#q').oninput=e=>{flt.q=e.target.value;render()};
-for(const[id,k]of[['#f-type','type'],['#f-binder','binder'],['#f-rang','rang'],['#f-sort','sort']])$(id).onchange=e=>{flt[k]=e.target.value;render()};
+for(const[id,k]of[['#f-type','type'],['#f-binder','binder'],['#f-rang','rang'],['#f-cc','cc'],['#f-cb','cb'],['#f-sort','sort']])$(id).onchange=e=>{flt[k]=e.target.value;render()};
 for(const[id,v]of[['#v-grp','fam'],['#v-flat','plat']])$(id).onclick=()=>{flt.view=v;store.set('view',v);render()};
 function openDetail(id){
   const m=mus.find(i=>i.id===id);if(!m)return;const f=famBy.get(m.famille_id)||{};
   const im=u=>u?h('img',{src:pic(u),alt:''}):h('div',{class:'noimg'},'Pas de photo');
-  const rows=[['Type',f.type],['Couleur',m.couleur],['N°',m.numero],['Prix',m.prix==null?null:euro(m.prix)],['Exemplaires',m.quantite],['Classeur',m.classeur],['Rangée',m.rangee?'Oui':'Non'],['Cuvée',m.cuvee],['Acquis',[m.date_acquisition&&new Date(m.date_acquisition).toLocaleDateString('fr-FR'),m.lieu].filter(Boolean).join(' · ')],['Description',m.description],['Texte / infos',m.notes]].filter(r=>r[1]!=null&&r[1]!=='');
+  const rows=[['Type',f.type],['Couleur',m.couleur],['Centre',m.couleur_centre],['Bord',m.couleur_bord],['N°',m.numero],['Prix',m.prix==null?null:euro(m.prix)],['Exemplaires',m.quantite],['Classeur',m.classeur],['Emplacement',m.page&&m.slot?`page ${m.page} · case ${m.slot}`:null],['Rangée',m.rangee?'Oui':'Non'],['Cuvée',m.cuvee],['Acquis',[m.date_acquisition&&new Date(m.date_acquisition).toLocaleDateString('fr-FR'),m.lieu].filter(Boolean).join(' · ')],['Description',m.description],['Texte / infos',m.notes]].filter(r=>r[1]!=null&&r[1]!=='');
   const del=h('button',{class:'btn d',onclick:async()=>{
     if(del.dataset.s!=='1'){del.dataset.s='1';del.textContent='Confirmer la suppression';return}
     const{error}=await sb.from('muselets').delete().eq('id',id);if(error)return toast('Échec de la suppression.');
@@ -688,6 +782,158 @@ function openAttach(x,comp,dbl){
   if(!$('#dlg').open)$('#dlg').showModal();
 }
 
+/* ---------- Suivi : à compléter et statistiques ---------- */
+const PC=6,PR=7,PS=PC*PR;
+function renderSuivi(){
+  if($('#v-fam').hidden)return;
+  for(const k of['fam','todo','stats']){$('#s-'+k).hidden=k!==suivi;$('#sg-'+k).setAttribute('aria-pressed',k===suivi)}
+  if(suivi==='fam')renderFam();else if(suivi==='todo')renderTodo();else renderStats();
+}
+for(const k of['fam','todo','stats'])$('#sg-'+k).onclick=()=>{suivi=k;renderSuivi()};
+const TODO=[['photo','Sans photo avant',m=>!m.photo_avant],['photoarr','Sans photo arrière',m=>!m.photo_arriere],['classeur','Sans classeur',m=>!m.classeur],['rang','Non rangées',m=>!m.rangee],
+  ['empl','Classeur sans emplacement',m=>m.classeur&&!(m.page&&m.slot)],['coul','Couleurs à compléter',m=>!m.couleur_centre||!m.couleur_bord],
+  ['num','Génériques ou séries sans n°',m=>!m.numero&&['Générique','Série'].includes((famBy.get(m.famille_id)||{}).type)],['prix','Sans prix',m=>m.prix==null]];
+function renderTodo(){
+  const box=$('#s-todo'),cur=TODO.find(t=>t[0]===todoKey)||TODO[0],cap=300;
+  const items=mus.filter(cur[2]).sort(SORT.fam);
+  box.replaceChildren(
+    h('div',{class:'chips',style:'margin-bottom:10px'},TODO.map(t=>h('button',{class:'chip'+(t[0]===cur[0]?' on':''),onclick:()=>{todoKey=t[0];renderTodo()}},`${t[1]} (${mus.filter(t[2]).length})`))),
+    h('p',{class:'sub'},items.length?`${items.length} capsule${items.length>1?'s':''}${items.length>cap?` · les ${cap} premières sont affichées`:''}. Touche une capsule pour ouvrir sa fiche.`:'Rien à compléter ici.'),
+    h('div',{class:'grid'},items.slice(0,cap).map(m=>card(m,false))));
+}
+function renderStats(){
+  const box=$('#s-stats'),n=mus.length,tot=mus.reduce((a,m)=>a+(m.quantite||1),0),pct=(a,b)=>b?Math.round(100*a/b)+' %':'—';
+  const priced=mus.filter(m=>m.prix!=null).length,val=mus.reduce((a,m)=>a+(m.prix||0)*(m.quantite||1),0),comp=fam.filter(f=>f.complete).length;
+  const kpi=(t,v,sub)=>h('div',{class:'kpi'},h('b',{},String(v)),h('span',{class:'sub'},t),sub?h('span',{class:'sub',style:'display:block'},sub):null);
+  const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return h('div',{class:'bars'},rows.map(r=>h('div',{class:'brow'},h('span',{class:'bl',title:r[0]},r[0]),h('div',{class:'bt'},h('i',{style:`width:${Math.round(100*r[1]/mx)}%;`+(r[2]?`background:${r[2]}`:'')})),h('span',{class:'bn'},r[3]||r[1]))))};
+  const count=(key)=>{const c=new Map();mus.forEach(m=>{const k=key(m);if(k)c.set(k,(c.get(k)||0)+1)});return[...c.entries()]};
+  const types=count(m=>(famBy.get(m.famille_id)||{}).type),top=count(m=>fn(m)).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const colors=count(m=>norm(m.couleur_centre)).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,HEX[k]]);
+  const binders=[...new Set(mus.map(m=>m.classeur).filter(Boolean))].sort(numCmp).map(c=>{const inc=mus.filter(m=>m.classeur===c),pl=inc.filter(m=>m.page&&m.slot),pages=Math.max(1,...pl.map(m=>m.page));return['Classeur '+c,Math.min(100,Math.round(100*pl.length/(pages*PS))),null,`${pl.length}/${pages*PS}`]});
+  const almost=fam.filter(f=>f.total_attendu&&!f.complete).map(f=>({f,k:mus.filter(m=>m.famille_id===f.id).length})).filter(o=>o.k<o.f.total_attendu).sort((a,b)=>(a.f.total_attendu-a.k)-(b.f.total_attendu-b.k)).slice(0,10);
+  box.replaceChildren(
+    h('div',{class:'kpis'},kpi('Capsules',n),kpi('Exemplaires',tot,tot>n?`dont ${tot-n} en double`:null),kpi('Familles',fam.length,`${comp} complètes (${pct(comp,fam.length)})`),kpi('Rangées',pct(mus.filter(m=>m.rangee).length,n)),kpi('Avec photo',pct(mus.filter(m=>m.photo_avant).length,n)),kpi('Valeur saisie',priced?euro(val):'—',priced?`sur ${priced} capsules avec un prix`:'aucun prix saisi')),
+    h('h4',{class:'st'},'Par type'),bars(types),
+    h('h4',{class:'st'},'Familles les plus fournies'),bars(top),
+    colors.length?h('h4',{class:'st'},'Couleur du centre'):null,colors.length?bars(colors):null,
+    binders.length?h('h4',{class:'st'},'Remplissage des classeurs'):null,binders.length?bars(binders):null,
+    almost.length?h('h4',{class:'st'},'Familles presque complètes'):null,almost.length?bars(almost.map(o=>[o.f.nom,Math.round(100*o.k/o.f.total_attendu),'var(--foil)',`${o.k}/${o.f.total_attendu}`])):null);
+}
+/* ---------- Classeurs : pages de 6 × 7, déplacement des capsules ---------- */
+const msgErr=e=>e&&e.code==='23505'?'Cet emplacement est déjà occupé.':'Échec : '+((e&&e.message)||e);
+async function upd(id,patch){const{data,error}=await sb.from('muselets').update(patch).eq('id',id).select().single();if(error)throw error;put(mus,data);return data}
+async function upsertRows(rows){for(let i=0;i<rows.length;i+=100){const{data,error}=await sb.from('muselets').upsert(rows.slice(i,i+100)).select();if(error)throw error;data.forEach(r=>put(mus,r))}}
+async function moveTo(id,cl,pg,sl){
+  for(const st of movePlan(mus,id,cl,pg,sl)){
+    await upd(st.id,st.patch);
+    if(st.unplaced){const b=mus.find(x=>x.id===st.id);if(b)toast(`${fn(b)} repasse dans les capsules sans emplacement.`)}
+  }
+}
+async function tapSlot(sl,m){
+  if(!authed){if(m)openDetail(m.id);return}
+  try{
+    if(!hand){if(m){hand=m.id;renderClasseurs()}else openPlace(sl);return}
+    if(m&&m.id===hand){hand=null;renderClasseurs();return}
+    const id=hand;hand=null;await moveTo(id,clsName,clsPage,sl);render();
+  }catch(e){toast(msgErr(e));renderClasseurs()}
+}
+async function autoPlace(){
+  const unpl=mus.filter(m=>m.classeur===clsName&&!(m.page&&m.slot)).sort(SORT.fam);
+  const taken=new Set(mus.filter(m=>m.classeur===clsName&&m.page&&m.slot).map(m=>m.page+'-'+m.slot)),pos=nextSlots(taken,unpl.length,PS);
+  try{await upsertRows(unpl.map((m,i)=>({id:m.id,famille_id:m.famille_id,page:pos[i].page,slot:pos[i].slot,rangee:true})));render();toast(`${unpl.length} capsules placées.`)}catch(e){toast(msgErr(e))}
+}
+function openPlace(sl){
+  const q=h('input',{type:'search',placeholder:'Chercher une capsule (famille, couleur, n°…)'}),list=h('div',{});
+  const draw=()=>{
+    const s=norm(q.value),l=(s?mus.filter(m=>norm([fn(m),m.couleur,m.numero,m.description].join(' ')).includes(s)):mus.filter(m=>m.classeur===clsName&&!(m.page&&m.slot))).sort(SORT.fam).slice(0,30);
+    list.replaceChildren(...(l.length?l.map(m=>h('button',{class:'frow',style:'width:100%;text-align:left',onclick:async()=>{$('#dlg').close();try{await moveTo(m.id,clsName,clsPage,sl);render()}catch(e){toast(msgErr(e))}}},
+      h('div',{class:'fn'},h('b',{},fn(m)+(m.couleur?' · '+m.couleur:'')),h('span',{class:'sub'},[m.classeur?'classeur '+m.classeur:'sans classeur',m.page&&m.slot?`page ${m.page} case ${m.slot}`:null].filter(Boolean).join(' · '))),
+      m.photo_avant?h('img',{src:pic(m.photo_avant),alt:'',style:'width:44px;height:44px;object-fit:cover;border-radius:4px'}):null)):[h('div',{class:'empty'},s?'Aucun résultat.':'Tape pour chercher une capsule.')]));
+  };
+  q.oninput=draw;draw();
+  $('#dlg').replaceChildren(h('h3',{},`Case ${sl}, page ${clsPage}`),h('div',{class:'form'},q,list,h('div',{class:'acts'},h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer'))));
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+function renderClasseurs(){
+  if($('#v-cls').hidden)return;
+  const box=$('#cls');let names=[...new Set(mus.map(m=>m.classeur).filter(Boolean))].sort(numCmp);
+  if(!clsName&&names.length)clsName=names[0];
+  if(clsName&&!names.includes(clsName))names=[...names,clsName].sort(numCmp);
+  const newIn=h('input',{placeholder:'Nouveau classeur (nom ou n°)',style:'flex:1'});
+  const top=h('div',{class:'acts',style:'margin-bottom:10px'},
+    names.length?h('select',{style:'width:auto;flex:1',onchange:e=>{clsName=e.target.value;clsPage=1;hand=null;renderClasseurs()}},names.map(n=>h('option',{value:n,selected:n===clsName?'':null},'Classeur '+n))):null,
+    authed?newIn:null,authed?h('button',{class:'btn',onclick:()=>{const v=newIn.value.trim();if(v){clsName=v;clsPage=1;hand=null;renderClasseurs()}}},'Ouvrir / créer'):null);
+  if(!clsName){box.replaceChildren(top,h('div',{class:'empty'},authed?'Aucun classeur. Crée-en un ci-dessus, ou sélectionne des capsules dans la Collection puis « Mettre dans un classeur ».':'Aucun classeur pour l’instant.'));return}
+  const inc=mus.filter(m=>m.classeur===clsName),placed=inc.filter(m=>m.page&&m.slot),map=new Map(placed.map(m=>[m.page+'-'+m.slot,m]));
+  const pages=Math.max(1,...placed.map(m=>m.page))+(authed?1:0);
+  clsPage=Math.max(1,Math.min(clsPage,pages));
+  const hm=hand&&mus.find(x=>x.id===hand),thumb=m=>m.photo_avant?h('img',{src:pic(m.photo_avant),loading:'lazy',alt:''}):h('span',{class:'ph'},'?');
+  const slotEl=sl=>{
+    const m=map.get(clsPage+'-'+sl);
+    return h('div',{class:'cslot'+(m?' full':'')+(m&&m.id===hand?' hand':''),title:m?fn(m)+(m.couleur?' · '+m.couleur:''):'Case '+sl,draggable:authed&&m?'true':null,
+      ondragstart:e=>{dragId=m.id;e.dataTransfer.effectAllowed='move'},ondragover:e=>{if(authed)e.preventDefault()},
+      ondrop:async e=>{e.preventDefault();if(!authed||!dragId)return;const id=dragId;dragId=null;try{await moveTo(id,clsName,clsPage,sl);render()}catch(err){toast(msgErr(err))}},
+      onclick:()=>tapSlot(sl,m)},m?thumb(m):null,h('i',{class:'sn'},sl),m&&m.quantite>1?h('i',{class:'qty'},'×'+m.quantite):null);
+  };
+  const pnav=h('div',{class:'acts',style:'justify-content:center;align-items:center;margin-bottom:8px'},h('button',{class:'btn',disabled:clsPage<=1?'':null,onclick:()=>{clsPage--;renderClasseurs()}},'◀'),h('b',{},`Page ${clsPage} / ${pages}`),h('button',{class:'btn',disabled:clsPage>=pages?'':null,onclick:()=>{clsPage++;renderClasseurs()}},'▶'));
+  const bar=hm?h('div',{class:'hint'},h('b',{},fn(hm)+(hm.couleur?' · '+hm.couleur:'')),' en main : touche une case pour la poser (échange si elle est occupée).',
+      h('div',{class:'acts',style:'margin-top:8px'},h('button',{class:'btn',onclick:()=>openDetail(hm.id)},'Fiche'),
+        authed&&hm.page?h('button',{class:'btn',onclick:async()=>{try{await upd(hm.id,{page:null,slot:null});hand=null;render()}catch(e){toast(msgErr(e))}}},'Retirer de sa page'):null,
+        h('button',{class:'btn',onclick:()=>{hand=null;renderClasseurs()}},'Annuler')))
+    :h('p',{class:'sub'},authed?'Touche une capsule puis une case pour la déplacer (sur ordinateur, glisse-la). Touche une case vide pour y placer une capsule.':'');
+  const unpl=inc.filter(m=>!(m.page&&m.slot)).sort(SORT.fam);
+  const tray=unpl.length?h('div',{},h('h4',{class:'st'},`Dans ce classeur, sans emplacement (${unpl.length})`),authed?h('button',{class:'btn',style:'margin-bottom:8px',onclick:autoPlace},'Placer automatiquement à la suite'):null,
+    h('div',{class:'tray'},unpl.map(m=>h('div',{class:'cslot full'+(m.id===hand?' hand':''),title:fn(m)+(m.couleur?' · '+m.couleur:''),onclick:()=>{if(authed){hand=m.id;renderClasseurs()}else openDetail(m.id)}},thumb(m))))):null;
+  box.replaceChildren(top,pnav,h('div',{class:'cgrid'},Array.from({length:PS},(_,i)=>slotEl(i+1))),bar,tray);
+}
+/* ---------- Sélection multiple et mise en classeur ---------- */
+const updSel=()=>{$('#selcount').textContent=`${sel.size} sélectionnée${sel.size>1?'s':''}`;$('#sel-cls').disabled=!sel.size};
+function setSel(on){selMode=on;sel.clear();$('#selbar').hidden=!on;$('#selbtn').textContent=on?'Quitter la sélection':'Sélectionner des capsules';updSel();render()}
+$('#selbtn').onclick=()=>setSel(!selMode);
+$('#sel-off').onclick=()=>setSel(false);
+$('#sel-all').onclick=()=>{visible.forEach(m=>sel.add(m.id));updSel();render()};
+$('#sel-cls').onclick=()=>openBulkClasseur();
+function openBulkClasseur(){
+  const ms=[...sel].map(id=>mus.find(x=>x.id===id)).filter(Boolean).sort(SORT.fam),names=[...new Set(mus.map(m=>m.classeur).filter(Boolean))].sort(numCmp);
+  const nm=h('input',{list:'dl-binder',placeholder:'Nom ou numéro du classeur',value:clsName||names[0]||''}),auto=h('input',{type:'checkbox',checked:''}),rg=h('input',{type:'checkbox',checked:''}),st=h('p',{class:'sub'});
+  const go=h('button',{class:'btn p',onclick:async()=>{
+    const cl=nm.value.trim();if(!cl)return toast('Indique le classeur.');
+    go.disabled=true;
+    try{
+      const need=ms.filter(m=>!(m.classeur===cl&&m.page&&m.slot)),pos=auto.checked?nextSlots(new Set(mus.filter(m=>m.classeur===cl&&m.page&&m.slot).map(m=>m.page+'-'+m.slot)),need.length,PS):[];
+      const rows=ms.map(m=>{const i=need.indexOf(m),keep=m.classeur===cl&&m.page&&m.slot;
+        return{id:m.id,famille_id:m.famille_id,classeur:cl,page:keep?m.page:(auto.checked?pos[i].page:null),slot:keep?m.slot:(auto.checked?pos[i].slot:null),rangee:rg.checked||m.rangee}});
+      await upsertRows(rows);clsName=cl;clsPage=1;$('#dlg').close();setSel(false);toast(`${rows.length} capsules mises dans le classeur ${cl}.`);
+    }catch(e){st.textContent=msgErr(e);go.disabled=false}
+  }},'Valider');
+  $('#dlg').replaceChildren(h('h3',{},`${ms.length} capsule${ms.length>1?'s':''} dans un classeur`),h('div',{class:'form'},
+    h('label',{class:'f'},'Classeur',nm),h('label',{class:'chk'},auto,'Placer à la suite dans les emplacements libres (par famille, puis n°)'),h('label',{class:'chk'},rg,'Marquer comme rangées'),st,
+    h('div',{class:'acts'},go,h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Annuler'))));
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+/* ---------- Couleurs du centre et du bord ---------- */
+const HEX={noir:'#1a1a1a',blanc:'#f5f5f5',gris:'#8a8a8a',argent:'#c0c4c8',or:'#c9a227',jaune:'#f2d21b',orange:'#ef8a17',rouge:'#d32f2f',bordeaux:'#7b1e2b',rose:'#ec7fa9',violet:'#7b3fa0',bleu:'#2f6fd0',vert:'#3f9b4f',marron:'#6d4c2f',creme:'#efe6c8'};
+const dot=n=>h('i',{class:'dt',style:'background:'+(HEX[norm(n)]||'var(--ln)'),title:n});
+async function analyseColors(blob){
+  const b=await createImageBitmap(blob),r=Math.min(1,240/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(b.width*r));c.height=Math.max(1,Math.round(b.height*r));
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,c.width,c.height);if(b.close)b.close();
+  const img=g.getImageData(0,0,c.width,c.height);return capsuleColors(img,pickCapsule(img));
+}
+async function openColors(){
+  const st=h('p',{class:'sub'},'Préparation…');
+  $('#dlg').replaceChildren(h('h3',{},'Couleurs des photos'),h('p',{class:'sub'},'Détecte la couleur du centre et du bord de chaque capsule à partir de sa photo avant. Les couleurs que tu as déjà saisies ne sont jamais écrasées.'),st,h('div',{class:'acts',style:'margin-top:12px'},h('button',{class:'btn',onclick:()=>$('#dlg').close()},'Fermer')));
+  const need=mus.filter(m=>m.photo_avant&&(!m.couleur_centre||!m.couleur_bord)),q=[...need];let done=0,fail=0;
+  if(!need.length){st.textContent='Toutes les capsules avec photo ont déjà leurs couleurs.';return}
+  await Promise.all(Array.from({length:4},async()=>{for(let m;m=q.shift();){
+    try{
+      const c=await analyseColors(await dlBlob(m.photo_avant)),patch={};
+      if(!m.couleur_centre&&c.centre)patch.couleur_centre=c.centre;if(!m.couleur_bord&&c.bord)patch.couleur_bord=c.bord;
+      if(Object.keys(patch).length){const{error}=await sb.from('muselets').update(patch).eq('id',m.id);if(error)throw error;Object.assign(m,patch)}
+    }catch{fail++}
+    done++;if(done%10===0||done===need.length)st.textContent=`Photos analysées ${done}/${need.length}`+(fail?` · ${fail} échecs`:'');}}));
+  render();st.textContent=`Terminé : ${need.length-fail} capsules analysées`+(fail?`, ${fail} échecs (relance l’analyse).`:'. Vérifie quelques fiches : la détection est approximative.');
+}
 /* ---------- Import massif : une photo, plusieurs capsules ---------- */
 function openMass(){
   let bmp=null,base=null,boxes=[],off=new Set(),busy=false;
@@ -756,7 +1002,7 @@ $('#tools').onclick=()=>{
   const b=(t,fnc,c='btn')=>h('button',{class:c,onclick:fnc},t);
   const rs=h('input',{type:'file',accept:'.json,.zip,application/json,application/zip',hidden:'',onchange:e=>restore(e.target.files[0])});
   $('#dlg').replaceChildren(h('h3',{},'Outils'),h('div',{class:'form'},
-    b('Importer depuis le Sheet (ordinateur)',openImport),b('Chercher les doubles (par image)',openDoubles),
+    b('Importer depuis le Sheet (ordinateur)',openImport),b('Chercher les doubles (par image)',openDoubles),b('Analyser les couleurs des photos',openColors),
     b('Sauvegarder (fichier JSON)',()=>dl('muselets-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,familles:fam,muselets:mus},null,1),'application/json')),
     b('Sauvegarde complète avec photos (ordinateur)',fullBackup),b('Exporter en tableau (CSV)',exportCSV),b('Restaurer une sauvegarde (JSON ou ZIP)',()=>rs.click()),rs,
     b('Se déconnecter',async()=>{await sb.auth.signOut();$('#dlg').close();enter(false)},'btn d'),b('Fermer',()=>$('#dlg').close())));
@@ -765,8 +1011,8 @@ $('#tools').onclick=()=>{
 function dl(name,text,type){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove()}
 function csvText(){
   const c=v=>{v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const head=['Type','Marque / Série','Famille complète','Couleur','N°','Prix','Exemplaires','Classeur','Rangée','Cuvée','Date acquisition','Lieu','Description','Notes','Photo avant','Photo arrière'];
-  const rows=mus.slice().sort(SORT.fam).map(m=>{const f=famBy.get(m.famille_id)||{};return[f.type,f.nom,f.complete?'VRAI':'FAUX',m.couleur,m.numero,m.prix,m.quantite,m.classeur,m.rangee?'VRAI':'FAUX',m.cuvee,m.date_acquisition,m.lieu,m.description,m.notes,pic(m.photo_avant),pic(m.photo_arriere)]});
+  const head=['Type','Marque / Série','Famille complète','Couleur','Couleur centre','Couleur bord','N°','Prix','Exemplaires','Classeur','Page','Case','Rangée','Cuvée','Date acquisition','Lieu','Description','Notes','Photo avant','Photo arrière'];
+  const rows=mus.slice().sort(SORT.fam).map(m=>{const f=famBy.get(m.famille_id)||{};return[f.type,f.nom,f.complete?'VRAI':'FAUX',m.couleur,m.couleur_centre,m.couleur_bord,m.numero,m.prix,m.quantite,m.classeur,m.page,m.slot,m.rangee?'VRAI':'FAUX',m.cuvee,m.date_acquisition,m.lieu,m.description,m.notes,pic(m.photo_avant),pic(m.photo_arriere)]});
   return '\uFEFF'+[head,...rows].map(r=>r.map(c).join(',')).join('\n');
 }
 function exportCSV(){dl('muselets-'+new Date().toISOString().slice(0,10)+'.csv',csvText(),'text/csv')}
